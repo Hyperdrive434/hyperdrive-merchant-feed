@@ -1,0 +1,56 @@
+name: Nightly Merchant Center file
+on:
+  schedule:
+    - cron: '0 14 * * *'   # 14:00 UTC = 3 AM NZDT (2 AM NZST)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: nightly
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install beautifulsoup4 lxml
+      - name: Download product feed
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -sf -A "Mozilla/5.0 HyperDriveFeedBuilder" --max-time 1500 -o feed.xml https://www.hyperdrive.co.nz/api/facebook.xml \
+               && [ $(stat -c%s feed.xml) -gt 10000000 ]; then break; fi
+            echo "attempt $i failed"; sleep 120
+          done
+          [ $(stat -c%s feed.xml) -gt 10000000 ]
+          python3 -I -c "
+          import json, xml.etree.ElementTree as ET
+          rows=[{c.tag.split('}')[-1]:(c.text or '') for c in it} for it in ET.parse('feed.xml').getroot().findall('.//item')]
+          json.dump(rows, open('items.json','w')); print('items', len(rows))"
+      - name: Read product pages (new ones, plus a share of old ones)
+        env:
+          REFRESH: '1500'
+        run: |
+          gunzip -c cache/desc-cache.jsonl.gz > cache.jsonl
+          timeout 16200 python3 -I -u gen/crawl.py items.json cache.jsonl 100000 6 | tail -5 || true
+      - name: Build file
+        run: |
+          python3 -I - <<'PY'
+          import json, gzip
+          d = {}
+          for l in open('cache.jsonl'):
+              r = json.loads(l); d[r['g']] = r
+          with gzip.open('cache/desc-cache.jsonl.gz', 'wt', encoding='utf-8') as f:
+              for r in d.values(): f.write(json.dumps(r, ensure_ascii=False) + '\n')
+          PY
+          python3 -I gen/build.py items.json cache.jsonl static out.tsv
+          python3 -I -c "import csv,sys; n=sum(1 for _ in open('out.tsv')); print('rows', n); sys.exit(0 if n > 20000 else 1)"
+          gzip -9 -n -c out.tsv > hyperdrive-merchant-supplemental.tsv.gz
+      - name: Save
+        run: |
+          git config user.name "hyperdrive-feed-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hyperdrive-merchant-supplemental.tsv.gz cache/desc-cache.jsonl.gz
+          git diff --cached --quiet || git commit -m "Nightly update $(date -u +%F)"
+          git push
