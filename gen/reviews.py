@@ -144,6 +144,7 @@ def main():
     write_xml(groups, state['reviews'], out_path)
 
 
+MAX_PRODUCTS = 200  # Merchant Center rejected reviews of ~130 KB+ ("Item too big")
 SKIP_CATS = {'Fitting And Balancing', 'Installer Services', 'Service'}  # service reviews, not products
 
 
@@ -192,7 +193,10 @@ def write_xml(groups, reviews, out_path):
             nm = re.sub(r'\s+', ' ', r['name']).strip()
             reviewer = (f'<name>{escape(nm)}</name>' if nm else
                         '<name is_anonymous="true">Anonymous</name>')
-            px = ''.join(cache.setdefault(g, product_xml(groups[g])) for g in prods[rid])
+            gs = prods[rid]
+            if len(gs) > MAX_PRODUCTS:  # Google drops reviews that are too big; keep in-stock products first
+                gs = sorted(gs, key=lambda g: not any(i.get('availability') == 'in stock' for i in groups[g]))[:MAX_PRODUCTS]
+            px = ''.join(cache.setdefault(g, product_xml(groups[g])) for g in gs)
             f.write(f'<review><review_id>{rid}</review_id><reviewer>{reviewer}</reviewer>'
                     f'<review_timestamp>{r["date"]}T00:00:00Z</review_timestamp>'
                     f'<content>{escape(text)}</content>'
