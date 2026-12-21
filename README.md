@@ -18,3 +18,14 @@ What it sets, per product id from the main feed (`https://www.hyperdrive.co.nz/a
 Nightly job (`.github/workflows/nightly.yml`, 3 AM NZ): download the main feed, read pages of new products plus 1,500 of the oldest cached pages (older than 30 days), rebuild, commit. Run it by hand from the Actions tab ("Run workflow").
 
 The file holds only product data that is already public on hyperdrive.co.nz. No prices, costs, stock or customer data.
+
+## Product reviews (star ratings)
+
+`hyperdrive-product-reviews.xml` is a Google product review feed (schema 2.5) built
+nightly by `gen/reviews.py` from the customer reviews on each product page. Review
+counts come from the category listings; products the listings miss (roof racks,
+suspension) are re-checked once a week. Reviews of fitting services are left out.
+A review shown on several product pages is written once, listing each product.
+Merchant Center fetches it from:
+
+https://raw.githubusercontent.com/Hyperdrive434/hyperdrive-merchant-feed/main/hyperdrive-product-reviews.xml

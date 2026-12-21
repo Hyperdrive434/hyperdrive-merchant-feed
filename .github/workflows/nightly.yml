@@ -33,7 +33,7 @@ jobs:
           REFRESH: '1500'
         run: |
           gunzip -c cache/desc-cache.jsonl.gz > cache.jsonl
-          timeout 16200 python3 -I -u gen/crawl.py items.json cache.jsonl 100000 6 | tail -5 || true
+          timeout 14400 python3 -I -u gen/crawl.py items.json cache.jsonl 100000 6 | tail -5 || true
       - name: Build file
         run: |
           python3 -I - <<'PY'
@@ -47,10 +47,17 @@ jobs:
           python3 -I gen/build.py items.json cache.jsonl static out.tsv
           python3 -I -c "import csv,sys; n=sum(1 for _ in open('out.tsv')); print('rows', n); sys.exit(0 if n > 20000 else 1)"
           gzip -9 -n -c out.tsv > hyperdrive-merchant-supplemental.tsv.gz
+      - name: Build product review file
+        continue-on-error: true
+        run: |
+          timeout 3600 python3 -I -u gen/reviews.py items.json cache/reviews-state.json.gz reviews.xml 6 7
+          python3 -I -c "import sys; import xml.etree.ElementTree as ET; n=len(ET.parse('reviews.xml').getroot().findall('reviews/review')); print('reviews', n); sys.exit(0 if n > 1000 else 1)"
+          mv reviews.xml hyperdrive-product-reviews.xml
       - name: Save
         run: |
           git config user.name "hyperdrive-feed-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add hyperdrive-merchant-supplemental.tsv.gz cache/desc-cache.jsonl.gz
+          git add hyperdrive-product-reviews.xml cache/reviews-state.json.gz || true
           git diff --cached --quiet || git commit -m "Nightly update $(date -u +%F)"
           git push
