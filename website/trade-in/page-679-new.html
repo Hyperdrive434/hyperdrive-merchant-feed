@@ -1,0 +1,806 @@
+<!-- HYPER DRIVE: WHEEL TRADE-IN PHOTO QUOTE. Built by /mnt/project-files/wheels/trade-in/src/build.py.
+     The site template prints the page Name as the H1, so this file starts at H2. -->
+<style>
+/* =====================================================================
+   HYPER DRIVE LANDING PAGE SYSTEM v2.6 (single source of truth)
+   Backwards compatible with v2.1 to v2.3 class names. v2.4 adds the framed
+   mode and the tyre components (sections 13 and 14). Change tokens, not
+   per-page overrides. Wrapper: <div id="hd-lp"> ... </div>
+   ===================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+#hd-lp{
+  --hd-font:Inter,Arial,Helvetica,sans-serif;
+  --hd-ink:#111827;
+  --hd-muted:#586174;
+  --hd-green:#3ec43f;  /* single Hyper green, used everywhere green appears */
+  --hd-green-tint:rgba(62,196,63,.10);
+  --hd-accent:var(--hd-green);
+  --hd-promo-green:var(--hd-green);
+  --hd-red:#ff0000;  /* single Hyper promo red: prices, deal badges, red emphasis */
+  --hd-red-tint:rgba(255,0,0,.08);
+  --hd-surface:#fff;
+  --hd-wash:#f5f6f4;
+  --hd-line:#dfe3df;
+  --hd-tile-dark:#222a28;
+  --hd-radius:8px;
+  --hd-radius-sm:6px;
+  --hd-btn-radius:6px;   /* one button shape on every landing page; use 999px for pill buttons */
+
+  --hd-max:none;           /* no cap of our own: the site container sets the width */
+  --hd-gutter:0px;         /* the site container already supplies the side padding */
+  --hd-page-top:32px;
+  --hd-section-y:48px;
+  --hd-head-gap:24px;
+  --hd-grid-gap:16px;
+  --hd-card-pad:16px;
+  --hd-card-stack:8px;
+  --hd-btn-h:44px;
+  --hd-prose:760px;        /* reading width for single lead paragraphs only, never a section */
+  --hd-col-gap:48px;        /* gap between text columns */
+
+  /* Banner scrims: just enough shade behind the text, photo stays visible */
+  --hd-scrim-side:linear-gradient(90deg,rgba(17,24,39,.66) 0%,rgba(17,24,39,.44) 36%,rgba(17,24,39,.08) 68%,rgba(17,24,39,0) 100%);
+  --hd-scrim-bottom:linear-gradient(0deg,rgba(17,24,39,.74) 0%,rgba(17,24,39,.42) 45%,rgba(17,24,39,0) 78%);
+  --hd-text-shadow:0 1px 3px rgba(0,0,0,.45);
+
+  display:block;width:100%;max-width:100%;margin:0;
+  background:var(--hd-surface);color:var(--hd-ink);
+  font-family:var(--hd-font);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+@media(max-width:700px){
+  #hd-lp{
+    --hd-page-top:20px;
+    --hd-section-y:32px;
+    --hd-head-gap:20px;
+    --hd-grid-gap:12px;
+    --hd-card-pad:12px;
+    --hd-card-stack:6px;
+  }
+}
+/* Framed mode (legacy class, kept so existing markup is unchanged): no inner gutter. Now the default for all pages. */
+#hd-lp.is-framed{--hd-gutter:0px}
+
+/* ---------- 2. Base ---------- */
+#hd-lp,#hd-lp *{box-sizing:border-box}
+#hd-lp{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-wrap:break-word}
+#hd-lp a{color:inherit;text-decoration:none}
+#hd-lp img{display:block;max-width:100%;height:auto}
+#hd-lp .hd-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}   /* visible to search engines and screen readers only */
+#hd-lp h1,#hd-lp h2,#hd-lp h3,#hd-lp p,#hd-lp ol{margin:0}
+#hd-lp a:focus-visible,#hd-lp summary:focus-visible{outline:3px solid var(--hd-accent);outline-offset:3px}
+
+/* ---------- 3. Sections + container ----------
+   Every section pads top and bottom by one token. When two sections share a
+   background, the second loses its top padding so the gap is never doubled. */
+#hd-lp .hd-section{padding-block:var(--hd-section-y);background:var(--hd-surface)}
+#hd-lp .hd-section.is-wash{background:var(--hd-wash)}
+#hd-lp .hd-section:not(.is-wash)+.hd-section:not(.is-wash),
+#hd-lp .hd-section.is-wash+.hd-section.is-wash{padding-top:0}
+#hd-lp .hd-section.is-first{padding-top:var(--hd-page-top)}
+/* Spacing guard: site theme margins on these elements cannot add uneven gaps, and a white last section
+   ends the page with the same space the first section starts it with. */
+#hd-lp section,#hd-lp nav,#hd-lp details,#hd-lp summary,#hd-lp figure,#hd-lp ul{margin:0}
+#hd-lp>.hd-section:not(.is-wash):last-of-type{padding-bottom:var(--hd-page-top)}
+/* Shared width standard (Tyres, Roof Racks & Outdoors, Audio, Batteries): this page sits inside the site's own
+   .container (#PageContentWrapper > .container > #CategoryLandingPage), which already sets the responsive width and
+   15px side padding. #hd-lp fills that box, and the inner wrapper is named .hd-container (not .container) so the
+   site's ".container{width:90% !important;max-width:1600px !important}" rule at 1200px+ cannot narrow it. */
+#hd-lp{width:100%;max-width:none;margin-left:0;margin-right:0}
+#hd-lp .hd-container{width:100%;max-width:var(--hd-max);margin-inline:auto;padding-inline:var(--hd-gutter)}
+#hd-lp .stack>*+*{margin-top:var(--hd-head-gap)}
+
+/* ---------- 4. Type scale ---------- */
+#hd-lp h1{font-size:clamp(28px,calc(2.4vw + 12px),40px);line-height:1.12;letter-spacing:-.025em;font-weight:800}
+#hd-lp h2{font-size:clamp(24px,calc(1.6vw + 12px),32px);line-height:1.18;letter-spacing:-.02em;font-weight:700}
+#hd-lp h3{font-size:20px;line-height:1.3;letter-spacing:-.01em;font-weight:700}
+@media(max-width:700px){#hd-lp h3{font-size:18px}}
+
+/* ---------- 5. Section heading ---------- */
+#hd-lp .head{margin:0 0 var(--hd-head-gap)}
+#hd-lp .head:last-child{margin-bottom:0}
+#hd-lp .head p{margin-top:8px;max-width:var(--hd-prose);font-size:16px;line-height:1.6;color:var(--hd-muted)}
+#hd-lp .head .action-row{margin-top:20px}
+/* Campaign headings: dark text with the last word in promo green */
+#hd-lp .promo-title{font-size:clamp(32px,calc(3.2vw + 8px),52px);line-height:1.05;letter-spacing:-.02em;font-weight:800;text-transform:uppercase;color:var(--hd-ink)}
+#hd-lp .promo-title.is-secondary{font-size:clamp(26px,calc(2vw + 10px),38px)}
+#hd-lp .promo-accent{color:var(--hd-promo-green)}
+#hd-lp .head.is-wide p{max-width:none}   /* lead paragraph spans the full container, e.g. above two-column copy */
+
+/* ---------- 6. Buttons ---------- */
+#hd-lp .hd-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--hd-btn-h);padding:10px 16px;border:1px solid transparent;border-radius:var(--hd-btn-radius);font-size:14px;line-height:1.25;font-weight:600;text-align:center;white-space:normal;max-width:100%;transition:background-color .15s,border-color .15s}
+#hd-lp .hd-btn-primary{background:var(--hd-green);border-color:var(--hd-green);color:#fff}
+#hd-lp .hd-btn-primary:hover{background:var(--hd-green);border-color:var(--hd-green);box-shadow:0 0 0 2px rgba(17,24,39,.20)}
+#hd-lp .hd-btn-outline{background:#fff;border-color:#cdd5ce;color:var(--hd-ink)}
+#hd-lp .hd-btn-outline:hover{border-color:var(--hd-green);color:var(--hd-ink)}
+#hd-lp .hd-btn-light{background:#fff;border-color:#fff;color:var(--hd-ink)}
+#hd-lp .hd-btn-arrow::after{content:"\2192";content:"\2192" / ""}
+#hd-lp .action-row,#hd-lp .quick-row,#hd-lp .fit-actions{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ---------- 7. Hero banner ---------- */
+#hd-lp .campaign{display:block;overflow:hidden;border-radius:var(--hd-radius);background:var(--hd-wash);aspect-ratio:4/1}
+#hd-lp .campaign picture,#hd-lp .campaign img{display:block;width:100%;height:100%}
+#hd-lp .campaign img{object-fit:cover}
+
+/* ---------- 8. Category tiles ---------- */
+#hd-lp .category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hd-grid-gap)}
+#hd-lp .category{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#fff;border:1px solid var(--hd-line);border-radius:var(--hd-radius);transition:border-color .15s}
+#hd-lp .category:hover{border-color:var(--hd-green)}
+#hd-lp .category .image{display:flex;align-items:center;justify-content:center;aspect-ratio:1.65;padding:16px;background:#fafbfa}
+#hd-lp .category .image img{width:100%;height:100%;object-fit:contain}
+#hd-lp .category span{display:flex;align-items:center;flex:1;padding:14px 16px;font-size:15px;font-weight:650;line-height:1.35}
+#hd-lp .category.all{background:var(--hd-green-tint);border-color:rgba(62,196,63,.24)}
+#hd-lp .category.all .image{background:var(--hd-green-tint)}
+#hd-lp .category.all span{color:var(--hd-ink)}
+
+/* ---------- 9. Product / offer cards ----------
+   [image 4:3] [tag] [title: 2 lines reserved] [price/info] ... [button pinned to bottom] */
+#hd-lp .deal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hd-grid-gap);align-items:stretch}
+#hd-lp .deal-card{display:flex;flex-direction:column;min-width:0;height:100%;background:#fff;border:1px solid var(--hd-line);border-radius:var(--hd-radius);overflow:hidden;transition:border-color .15s}
+#hd-lp .deal-card:hover{border-color:var(--hd-green)}
+#hd-lp .deal-art{flex:none;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;padding:var(--hd-card-pad);background:#fff;border-bottom:1px solid #eef0ee;overflow:hidden}
+#hd-lp .deal-art img{width:100%;height:100%;object-fit:contain;object-position:center}
+#hd-lp .deal-body{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:var(--hd-card-stack);min-width:0;padding:var(--hd-card-pad)}
+#hd-lp .hot-deal,#hd-lp .tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;font-size:12px;line-height:1.3;font-weight:700}
+#hd-lp .hot-deal{background:var(--hd-red);color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+#hd-lp .tag{background:var(--hd-green-tint);color:var(--hd-ink)}
+#hd-lp .deal-title{font-size:16px;line-height:1.35;font-weight:700;letter-spacing:-.01em;min-height:calc(1.35em * 2)}
+#hd-lp .deal-info{font-size:14px;line-height:1.45;color:var(--hd-muted);margin-bottom:8px}
+#hd-lp .was-price{text-decoration:line-through;color:#697386;margin-right:6px;white-space:nowrap}
+#hd-lp .price{color:var(--hd-red);font-weight:700;white-space:nowrap}
+#hd-lp .price-block,#hd-lp .deal-info-list{display:block}
+#hd-lp .deal-info-list{margin-top:4px}
+#hd-lp .deal-body .hd-btn{margin-top:auto;width:100%}
+/* Promotional card rows: [HOT DEAL + brand] [title, 2 lines reserved] [offer] [condition] ... [button] */
+#hd-lp .deal-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}
+#hd-lp .deal-brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--hd-muted)}
+#hd-lp .deal-price{font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;color:var(--hd-red)}
+
+/* Full-width "shop the full range" banner after the last card */
+#hd-lp .deal-card.deal-all{grid-column:1/-1;position:relative;isolation:isolate;justify-content:flex-end;min-height:280px;background:#1d2a22;border:0}
+#hd-lp .deal-all-bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 48%}
+#hd-lp .deal-card.deal-all::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--hd-scrim-side)}
+#hd-lp .deal-all-content{width:min(100%,420px);padding:28px;display:flex;flex-direction:column;align-items:flex-start;color:#fff}
+#hd-lp .deal-all-title{margin:0 0 8px;font-size:24px;line-height:1.2;font-weight:700;text-shadow:var(--hd-text-shadow)}
+#hd-lp .deal-all-content p:not(.deal-all-title){margin:0 0 18px;font-size:15px;line-height:1.5;color:#f2f4f1;text-shadow:var(--hd-text-shadow)}
+
+/* ---------- 10. Fit guide banners + quick links ---------- */
+#hd-lp .fit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hd-grid-gap)}
+#hd-lp .fit-card{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:280px;padding:28px;overflow:hidden;border-radius:var(--hd-radius);background:#1d2a22;color:#fff}
+#hd-lp .fit-card picture,#hd-lp .fit-card picture img{position:absolute;inset:0;z-index:-2;width:100%;height:100%}
+#hd-lp .fit-card picture img{object-fit:cover}
+#hd-lp .fit-card::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--hd-scrim-side)}
+#hd-lp .fit-copy{max-width:360px}
+#hd-lp .fit-card h3{font-size:24px;line-height:1.2;margin:0 0 8px;text-shadow:var(--hd-text-shadow)}
+#hd-lp .fit-card p{font-size:15px;line-height:1.5;margin:0 0 18px;color:#f2f4f1;text-shadow:var(--hd-text-shadow)}
+#hd-lp .quick-link-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hd-grid-gap)}
+#hd-lp .quick-group{background:#fff;border:1px solid var(--hd-line);border-radius:var(--hd-radius);padding:24px}
+#hd-lp .quick-group h3{margin:0 0 16px}
+
+/* ---------- 11. Brand tiles (logo files are light-on-dark) ---------- */
+#hd-lp .brand-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--hd-grid-gap)}
+#hd-lp .brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;height:116px;padding:14px;background:var(--hd-tile-dark);border:1px solid #3d4743;border-radius:var(--hd-radius);transition:border-color .15s}
+#hd-lp .brand:hover{border-color:var(--hd-accent)}
+#hd-lp .brand img{width:100%;max-width:170px;height:58px;object-fit:contain}
+#hd-lp .brand-name{color:#fff;font-size:12px;line-height:1.2;font-weight:600;text-align:center}
+
+/* ---------- 12. Long-form copy + FAQ ----------
+   Copy blocks use the full container width, like every other section.
+   Headings and lead paragraphs use the shared .head component; independent
+   topics sit in .copy-cols (two columns on desktop, one on mobile).
+   .prose gives the same text styling to copy placed inside other layouts. */
+#hd-lp .copy-block+.copy-block{margin-top:var(--hd-section-y)}
+#hd-lp .copy-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hd-head-gap) var(--hd-col-gap);align-items:start}
+#hd-lp .copy-cols>*{min-width:0}
+#hd-lp :is(.copy-cols,.prose) h3{margin:0 0 8px}
+#hd-lp :is(.copy-cols,.prose) p+h3{margin-top:24px}
+#hd-lp :is(.copy-cols,.prose) p{color:var(--hd-muted);font-size:16px;line-height:1.65;margin:0 0 16px}
+#hd-lp :is(.copy-cols,.prose) p:last-child{margin-bottom:0}
+#hd-lp :is(.copy-cols,.prose) p strong{color:var(--hd-ink);font-weight:650}
+#hd-lp .copy-block>.fit-actions{margin-top:var(--hd-head-gap)}
+#hd-lp a.inline{color:var(--hd-ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--hd-green);text-decoration-thickness:2px;text-underline-offset:2px}
+#hd-lp a.inline:hover{color:var(--hd-ink);text-decoration-thickness:3px}
+#hd-lp .faq{border-top:1px solid var(--hd-line)}
+#hd-lp .faq details{border-bottom:1px solid var(--hd-line)}
+#hd-lp .faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:var(--hd-btn-h);padding:14px 0;cursor:pointer;list-style:none;font-size:16px;font-weight:650;line-height:1.4;color:var(--hd-ink)}
+#hd-lp .faq summary::-webkit-details-marker{display:none}
+#hd-lp .faq summary::after{content:"+";flex:none;font-size:22px;font-weight:400;line-height:1;color:var(--hd-green)}
+#hd-lp .faq details[open] summary::after{content:"\2212"}
+#hd-lp .faq details p{padding:0 0 16px;margin:0}
+#hd-lp .faq details p:last-child{margin-bottom:0}
+#hd-lp .promotion-terms{margin-top:var(--hd-head-gap);padding-top:16px;border-top:1px solid var(--hd-line);font-size:13px;line-height:1.6;color:var(--hd-muted)}
+
+/* ---------- 13. Tyre page components ---------- */
+/* Small print under a heading */
+#hd-lp .head p.fine-print{margin-top:12px;font-size:14px;line-height:1.5}
+
+/* Promo banners: 2 per row on desktop, 1 per row at 1000px and below (4:1 artwork, reuses .campaign) */
+#hd-lp .offer-banners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hd-grid-gap)}
+#hd-lp .offer-banners>.is-hero,#hd-lp .offer-banners>.is-full{grid-column:1/-1}   /* main campaign banner spans the row; same gap as the banners below */
+#hd-lp .deal-note{font-size:13px;line-height:1.6;color:var(--hd-muted)}
+
+/* Tyre sizes by rim: one bordered accordion card per rim size, in a two-column grid.
+   Grid rows stretch both cards in a pair to the same height; the size buttons stay
+   at their natural height at the top. On desktop an odd last card spans the full
+   row, with its buttons limited to one column's width so every button matches. */
+#hd-lp .size-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hd-grid-gap);align-items:stretch}
+#hd-lp .size-row{min-width:0;padding:0 var(--hd-card-pad);background:#fff;border:1px solid var(--hd-line);border-radius:var(--hd-radius)}
+@media(min-width:701px){
+  #hd-lp .size-row:last-child:nth-child(odd){grid-column:1/-1}
+  #hd-lp .size-row:last-child:nth-child(odd) .size-chips{max-width:calc(50% - var(--hd-grid-gap) / 2 - var(--hd-card-pad) - 1px)}
+}
+#hd-lp .size-row summary{display:flex;align-items:center;gap:12px;min-height:var(--hd-btn-h);padding:12px 0;cursor:pointer;list-style:none;color:var(--hd-ink)}
+#hd-lp .size-row summary::-webkit-details-marker{display:none}
+#hd-lp .size-row summary::after{content:"+";flex:none;font-size:22px;font-weight:400;line-height:1;color:var(--hd-green)}
+#hd-lp .size-row[open] summary{border-bottom:1px solid var(--hd-line)}
+#hd-lp .size-row[open] summary::after{content:"\2212"}
+#hd-lp .size-rim{font-size:18px;font-weight:700}
+#hd-lp .size-count{margin-left:auto;font-size:14px;color:var(--hd-muted)}
+#hd-lp .size-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));align-content:start;gap:8px;padding:var(--hd-card-pad) 0}
+#hd-lp .size-chip{display:flex;align-items:center;justify-content:center;min-height:var(--hd-btn-h);padding:8px;background:#fff;border:1px solid var(--hd-line);border-radius:var(--hd-radius-sm);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:border-color .15s}
+#hd-lp .size-chip:hover{border-color:var(--hd-green);color:var(--hd-ink)}
+
+/* Photo variant of the category tile, with title and one-line description */
+#hd-lp .category.is-photo .image{padding:0;aspect-ratio:16/9;min-height:0;overflow:hidden}   /* hold 16:9 even for square source photos */
+#hd-lp .category.is-photo .image img{object-fit:cover}
+#hd-lp .category-body{display:flex;flex-direction:column;gap:4px;flex:1;padding:14px 16px 16px}
+#hd-lp .category-body p{font-size:14px;line-height:1.45;color:var(--hd-muted)}
+
+/* Benefit columns: information only, deliberately not styled as clickable cards */
+#hd-lp .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--hd-head-gap) var(--hd-col-gap)}
+#hd-lp .feature{padding-top:16px;border-top:3px solid var(--hd-green)}
+#hd-lp .feature h3{margin-bottom:8px}
+#hd-lp .feature p{font-size:15px;line-height:1.6;color:var(--hd-muted)}
+
+/* Facts: information only (no border, no hover) */
+#hd-lp .fact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hd-grid-gap)}
+#hd-lp .fact{padding:16px;background:var(--hd-green-tint);border-radius:var(--hd-radius)}
+#hd-lp .fact strong{display:block;font-size:18px;line-height:1.3;font-weight:700;color:var(--hd-ink)}
+#hd-lp .fact span{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:var(--hd-muted)}
+
+/* Text link cards (brands, vehicle guides) */
+#hd-lp .link-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--hd-grid-gap)}
+#hd-lp .link-grid.is-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#hd-lp .link-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:20px;background:#fff;border:1px solid var(--hd-line);border-radius:var(--hd-radius);transition:border-color .15s}
+#hd-lp .link-card:hover{border-color:var(--hd-green)}
+#hd-lp .link-card p{flex:1;font-size:15px;line-height:1.55;color:var(--hd-muted)}
+#hd-lp .link-card .card-link{font-size:14px;font-weight:600;color:var(--hd-ink);text-decoration:underline;text-decoration-color:var(--hd-green);text-decoration-thickness:2px;text-underline-offset:3px}
+#hd-lp .link-card .card-link::after{content:" \2192";content:" \2192" / ""}
+#hd-lp .after-grid{margin-top:var(--hd-head-gap)}
+
+/* ---------- 13b. Breadcrumb (only used if enabled below) ---------- */
+#hd-lp .crumbs ol{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;font-size:13px;color:var(--hd-muted)}
+#hd-lp .crumbs li+li::before{content:"/";margin-right:6px;color:#9aa3b2}
+#hd-lp .crumbs a{color:var(--hd-ink);text-decoration:underline;text-decoration-color:var(--hd-green);text-underline-offset:2px}
+
+/* ---------- 15. Responsive ---------- */
+@media(max-width:1000px){
+  #hd-lp .category-grid,#hd-lp .deal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* .is-pairs grids hold multiples of 4, so tablets get 2 columns, never an orphan */
+  #hd-lp .category-grid.is-pairs,#hd-lp .deal-grid.is-pairs,#hd-lp .link-grid,#hd-lp .link-grid.is-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #hd-lp .offer-banners{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  #hd-lp .category-grid,#hd-lp .deal-grid,#hd-lp .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #hd-lp .quick-link-groups,#hd-lp .fit-grid{grid-template-columns:1fr}
+
+  #hd-lp .head p,#hd-lp :is(.copy-cols,.prose) p{font-size:15px}
+  #hd-lp .copy-cols{grid-template-columns:1fr}
+  #hd-lp .faq-cols{row-gap:0}
+  #hd-lp .faq-cols .faq+.faq{border-top:0}
+  #hd-lp .head .action-row .hd-btn{flex:1 1 100%}
+
+  #hd-lp .category .image{padding:10px}
+  #hd-lp .category span{padding:10px 12px;font-size:14px}
+
+  #hd-lp .hot-deal,#hd-lp .tag{font-size:11px;padding:2px 7px}
+  #hd-lp .deal-title{font-size:15px;line-height:1.3;min-height:calc(1.3em * 3)}
+  #hd-lp .deal-info{font-size:13px;line-height:1.4;margin-bottom:6px}
+  #hd-lp .deal-price{font-size:18px;min-height:calc(1.2em * 2)}
+  #hd-lp .deal-brand{font-size:12px}
+  #hd-lp .deal-meta{flex-direction:column;align-items:flex-start;gap:4px}
+  #hd-lp .deal-body .hd-btn{font-size:13px;padding:8px 6px}
+  #hd-lp .deal-card.deal-all{min-height:260px}
+  #hd-lp .deal-card.deal-all::before{background:var(--hd-scrim-bottom)}
+  #hd-lp .deal-all-bg{object-position:57% center}
+  #hd-lp .deal-all-content{padding:20px}
+  #hd-lp .deal-all-title{font-size:22px}
+
+  #hd-lp .fit-card{min-height:240px;padding:20px}
+  #hd-lp .fit-card::after{background:var(--hd-scrim-bottom)}
+  #hd-lp .fit-card h3{font-size:22px}
+  #hd-lp .quick-group{padding:18px}
+  #hd-lp .quick-row .hd-btn{font-size:13px;padding:10px 12px}
+
+  #hd-lp .brand{height:96px;padding:10px}
+  #hd-lp .brand img{height:46px}
+  #hd-lp .faq summary{font-size:15px}
+
+  #hd-lp .size-rows{grid-template-columns:1fr}
+  #hd-lp .size-chips{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  #hd-lp .size-chip{font-size:13px}
+  #hd-lp .category-body{padding:10px 12px 12px}
+  #hd-lp .category-body p{font-size:13px}
+  #hd-lp .feature-grid,#hd-lp .link-grid,#hd-lp .link-grid.is-4{grid-template-columns:1fr}
+  #hd-lp .link-card{padding:16px}
+}
+@media(max-width:360px){
+  #hd-lp{--hd-card-pad:10px;--hd-grid-gap:10px}
+  #hd-lp .deal-title{font-size:14px}
+}
+/* All widths: deal cards share their text rows through CSS subgrid, so each row is only as tall as the longest
+   text in that row. Titles, prices, conditions and buttons line up across a row on desktop too, with no small gap
+   above the text and a large empty gap above the button. Browsers without subgrid keep the reserved heights. */
+@supports (grid-template-rows:subgrid){
+  @media all{
+    #hd-lp .deal-card:not(.deal-all){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 6;row-gap:0;height:auto}
+    #hd-lp .deal-card:not(.deal-all) .deal-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:2 / span 5;row-gap:var(--hd-card-stack);align-content:start}
+    #hd-lp .deal-card:not(.deal-all) .deal-body>*{min-width:0;max-width:100%}
+    #hd-lp .deal-card:not(.deal-all) .deal-title,#hd-lp .deal-card:not(.deal-all) .deal-price{min-height:0}
+    #hd-lp .deal-card:not(.deal-all) .deal-info{margin-bottom:4px}
+    #hd-lp .deal-card:not(.deal-all) .deal-body .hd-btn{align-self:end;margin-top:0}
+  }
+}
+/* Very narrow phones: one deal card per row so text stays readable */
+@media(max-width:359px){
+  #hd-lp .deal-grid.is-pairs{grid-template-columns:1fr}
+  #hd-lp .deal-title,#hd-lp .deal-price{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){#hd-lp *{transition:none!important}}
+
+/* ---------- 17. Brand logo tiles (shared with the Wheels page) ----------
+   Catalogue logos are dark-on-white, so each is turned pure white and blended into the dark tile.
+   Twelve brands: six per row from tablet up (two rows), three per row on phones. */
+#hd-lp .brand-grid.is-tyres{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:700px){#hd-lp .brand-grid.is-tyres{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#hd-lp .brand-tile{display:flex;align-items:center;justify-content:center;min-width:0;height:120px;padding:18px;background:var(--hd-tile-dark);border:1px solid #3d4743;border-radius:var(--hd-radius);overflow:hidden;transition:border-color .15s}
+#hd-lp .brand-tile:hover{border-color:var(--hd-accent)}
+#hd-lp .brand-tile:focus-visible{outline:3px solid var(--hd-accent);outline-offset:3px}
+#hd-lp .brand-tile img{width:100%;max-width:170px;height:56px;object-fit:contain;filter:grayscale(1) brightness(.55) contrast(12) invert(1);mix-blend-mode:lighten}   /* every logo pure white, background blended away */
+#hd-lp .brand-tile img.is-boxed{filter:grayscale(1) invert(1) contrast(12);transform:scale(1.25)}   /* logos printed on a yellow box (Continental, Pirelli): box removed, lettering white */
+#hd-lp .brand-tile .brand-name{font-size:15px;font-weight:700}
+#hd-lp .brand-name.is-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}   /* shown only if the logo fails to load */
+@media(max-width:1000px){#hd-lp .brand-tile{height:96px;padding:12px}#hd-lp .brand-tile img{height:44px}}
+/* ---------- 18. Gap below the site's tyre search ----------
+   The search panel sits directly above this page, so the first section's top padding is the only space between
+   them. Using the banner grid gap here makes the search-to-banner gap match the gap between banners (16px desktop, 12px phones). */
+#hd-lp.hd-lp--tyres .hd-section.is-first{padding-top:var(--hd-grid-gap)}
+</style>
+<style>
+#hd-lp .loc-table{width:100%;border-collapse:collapse;font-size:15px}
+#hd-lp .loc-table th,#hd-lp .loc-table td{padding:10px 12px;border-bottom:1px solid var(--hd-line);text-align:left;vertical-align:top}
+#hd-lp .loc-table tr:last-child td{border-bottom:0}
+#hd-lp .loc-table th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--hd-muted)}
+#hd-lp .loc-wrap{overflow-x:auto;border:1px solid var(--hd-line);border-radius:var(--hd-radius);background:#fff}
+#hd-lp .area-links{display:flex;flex-wrap:wrap;gap:10px}
+#hd-lp .near-note{margin-top:12px;font-size:14px;color:var(--hd-muted)}
+@media(max-width:700px){#hd-lp .loc-table thead{display:none}#hd-lp .loc-table tr{display:block;padding:10px 12px;border-bottom:1px solid var(--hd-line)}#hd-lp .loc-table tr:last-child{border-bottom:0}#hd-lp .loc-table td{display:block;padding:2px 0;border:0}#hd-lp .loc-table td:first-child{font-weight:700;color:var(--hd-ink)}#hd-lp .loc-table td:last-child{font-size:14px;color:var(--hd-muted)}}
+</style>
+<style>
+#hd-lp .finder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hd-grid-gap);margin-top:20px}
+#hd-lp .finder-card{background:#fff;border:1px solid var(--hd-line);border-radius:var(--hd-radius);padding:20px}
+#hd-lp .finder-card h3{margin:0 0 6px}#hd-lp .finder-card p{margin:0 0 12px;color:var(--hd-muted);font-size:14px}
+#hd-lp .finder-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#hd-lp .finder-row input,#hd-lp .finder-row select{min-height:44px;padding:8px 12px;border:1px solid #cdd5ce;border-radius:6px;font-size:15px;background:#fff;color:var(--hd-ink)}
+#hd-lp .plate-input{width:150px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--hd-ink)!important}
+#hd-lp .hd-form label{display:block;font-weight:600;font-size:14px;margin-top:12px}#hd-lp .hd-form input:not([type=hidden]),#hd-lp .hd-form select,#hd-lp .hd-form textarea{display:block;width:100%;max-width:560px;min-height:44px;padding:8px 12px;border:1px solid #cdd5ce;border-radius:6px;font-size:15px;margin-top:4px;font-family:inherit}
+#hd-lp .hd-form textarea{min-height:140px}#hd-lp .hd-form .hdc5-honeypot{position:absolute;left:-9999px}
+#hd-lp .hd-form button[type=submit]{margin-top:16px;min-height:44px;padding:10px 18px;border-radius:6px;background:var(--hd-green);color:#fff;border:0;font-weight:700;font-size:15px;cursor:pointer}
+#hd-lp .hd-form .hdc5-privacy{font-size:13px;color:var(--hd-muted);margin-top:10px}#hd-lp .hd-form .g-recaptcha{margin-top:14px}
+#hd-lp .two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hd-col-gap);align-items:start}
+#hd-lp .hours td:first-child{font-weight:600}
+@media(max-width:700px){#hd-lp .finder-grid,#hd-lp .two-col{grid-template-columns:1fr}#hd-lp .finder-row>*{flex:1 1 auto}}
+</style><style>#hd-lp.is-v3 .hd-hero.is-brand{background:linear-gradient(90deg,#e9eee8 0%,#f6f8f5 40%,#fff 62%);color:#111;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;min-height:460px;overflow:hidden}#hd-lp.is-v3 .hd-hero.is-brand::before,#hd-lp.is-v3 .hd-hero.is-brand::after{display:none}#hd-lp.is-v3 .hd-hero.is-brand .hd-hero-inner{position:relative;z-index:auto;color:#111;max-width:none}#hd-lp.is-v3 .hd-hero.is-brand h2{color:#111}#hd-lp.is-v3 .hd-hero.is-brand .lead-answer,#hd-lp.is-v3 .hd-hero.is-brand p{color:#333}#hd-lp.is-v3 .hd-hero.is-brand .hd-btn-light{background:#fff;border:1px solid #cfd5cd;color:#111}#hd-lp.is-v3 .hd-hero.is-brand .hd-hero-inner{isolation:auto}#hd-lp.is-v3 .hd-bh-logo{display:block;height:44px;width:auto;max-width:200px;object-fit:contain;mix-blend-mode:multiply;margin:0 0 14px}#hd-lp.is-v3 .hd-bh-media{position:relative;height:420px}#hd-lp.is-v3 .hd-bh-t{position:absolute;mix-blend-mode:multiply;object-fit:contain}#hd-lp.is-v3 .hd-bh-t0{width:62%;left:22%;top:4%;}#hd-lp.is-v3 .hd-bh-t1{width:46%;left:0;top:26%;opacity:.95}#hd-lp.is-v3 .hd-bh-t2{width:46%;right:-4%;top:30%;opacity:.9}@media(max-width:900px){#hd-lp.is-v3 .hd-hero.is-brand{grid-template-columns:1fr;min-height:0}#hd-lp.is-v3 .hd-bh-media{height:230px;order:-1}#hd-lp.is-v3 .hd-bh-t0{width:52%;left:24%;top:0}#hd-lp.is-v3 .hd-bh-t1{width:38%;left:2%;top:18%}#hd-lp.is-v3 .hd-bh-t2{width:38%;right:2%;top:20%}}#hd-lp.is-v3 .hd-hero>.hd-hero-img{position:absolute;top:0;left:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover;object-position:center}#hd-lp.is-v3 .hd-hero:not(.is-brand):not(.is-plain)::before{background:linear-gradient(90deg,rgba(12,17,16,.82) 0%,rgba(12,17,16,.62) 40%,rgba(12,17,16,.2) 72%,rgba(12,17,16,.05) 100%)!important}@media(max-width:900px){#hd-lp.is-v3 .hd-hero:not(.is-brand):not(.is-plain)::before{background:linear-gradient(180deg,rgba(12,17,16,.35) 0%,rgba(12,17,16,.85) 55%)!important}}</style><style>#hd-lp.is-v3 .feature-grid.is-c4{grid-template-columns:repeat(4,minmax(0,1fr))}#hd-lp.is-v3 .feature-grid.is-c3{grid-template-columns:repeat(3,minmax(0,1fr))}#hd-lp.is-v3 .feature-grid.is-c2{grid-template-columns:repeat(2,minmax(0,1fr))}#hd-lp.is-v3 .feature-grid.is-c1{grid-template-columns:minmax(0,1fr)}#hd-lp.is-v3 .feature h3{display:flex;gap:10px;align-items:flex-start}#hd-lp.is-v3 .feature h3::before{content:"";flex:0 0 22px;height:22px;margin-top:1px;border-radius:50%;background:#2e7d32 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27%3E%3Cpath d=%27M5 12l5 5L20 7%27/%3E%3C/svg%3E") center/13px no-repeat}#hd-lp.is-v3 .hd-steps{list-style:none;counter-reset:s;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}#hd-lp.is-v3 .hd-steps li{counter-increment:s;position:relative;background:#fff;border-radius:16px;padding:58px 22px 22px;box-shadow:0 10px 30px rgba(0,0,0,.07);line-height:1.55}#hd-lp.is-v3 .hd-steps li::before{content:counter(s);position:absolute;top:18px;left:22px;width:30px;height:30px;border-radius:50%;background:#111;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}#hd-lp.is-v3 .hd-steps strong{display:block;font-size:17px;margin-bottom:6px;color:#111}#hd-lp.is-v3 .hd-steps span{display:block;color:#444}#hd-lp.is-v3 .hd-cmp td:last-child{font-weight:700}@media(max-width:1000px){#hd-lp.is-v3 .feature-grid.is-c4,#hd-lp.is-v3 .feature-grid.is-c3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){#hd-lp.is-v3 .feature-grid[class*=is-c]{grid-template-columns:minmax(0,1fr)}}#hd-lp.is-v3 .feature-grid.is-x .feature{border-top-color:#c62828}#hd-lp.is-v3 .feature-grid.is-x .feature h3::before{background:#c62828 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27/%3E%3C/svg%3E") center/11px no-repeat}#hd-lp.is-v3 .hd-section.is-wash{padding-left:40px;padding-right:40px;border-radius:20px}@media(max-width:640px){#hd-lp.is-v3 .hd-section.is-wash{padding-left:16px;padding-right:16px;border-radius:14px}#hd-lp.is-v3 .hd-model-tag{display:none}#hd-lp.is-v3 .hd-model-name{font-size:15px}}@media(max-width:640px){#hd-lp.is-v3 .hd-why{grid-template-columns:1fr!important;gap:12px}#hd-lp.is-v3 .hd-why-item{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:start;padding:18px}#hd-lp.is-v3 .hd-why-item .hd-why-ico{grid-row:1/span 2;margin:0}#hd-lp.is-v3 .hd-why-item strong{margin:0 0 4px}#hd-lp.is-v3 .hd-trust li{padding:12px}}@media(max-width:640px){#hd-lp.is-v3 .hd-collage{min-height:0;height:240px;gap:10px}#hd-lp.is-v3 .hd-collage div{padding:10px}}#hd-lp.is-v3 .feature{min-width:0;overflow-x:auto}#hd-lp.is-v3 .feature table{max-width:100%}@media(max-width:640px){#hd-lp.is-v3 .hd-cmp{min-width:520px;font-size:14px}}</style><style>#hd-lp.is-v3 .hd-ticks{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}#hd-lp.is-v3 .hd-ticks li{position:relative;padding-left:30px;line-height:1.5}#hd-lp.is-v3 .hd-ticks li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:#2e7d32 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27%3E%3Cpath d=%27M5 12l5 5L20 7%27/%3E%3C/svg%3E") center/12px no-repeat}#hd-lp.is-v3 .hd-two-media img{width:100%;height:100%;max-height:420px;object-fit:cover;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.18)}#hd-lp.is-v3 .hd-center{text-align:center;margin-top:28px}#hd-lp.is-v3 .hd-table-wrap{overflow-x:auto;border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);margin-top:18px}#hd-lp.is-v3 .hd-cmp{width:100%;min-width:640px;background:#fff}#hd-lp.is-v3 .hd-cmp thead th{background:#111;color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.04em}#hd-lp.is-v3 .hd-cmp tbody th{background:transparent;text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:#111;white-space:nowrap}#hd-lp.is-v3 .hd-cmp td a{font-weight:700;color:#2e7d32}#hd-lp.is-v3 .hd-cmp tbody tr:nth-child(even){background:#f7f8f7}#hd-lp.is-v3 .hd-cmp td a{white-space:nowrap}#hd-lp.is-v3 .hd-cmp td a::after{content:" \2192"}#hd-lp.is-v3 .hd-collage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;min-height:380px}#hd-lp.is-v3 .hd-collage div{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;padding:18px}#hd-lp.is-v3 .hd-collage div:first-child{grid-row:span 2}#hd-lp.is-v3 .hd-collage img{max-width:100%;max-height:100%;object-fit:contain}</style><style>#hd-lp.is-v3 .hd-mgroup{margin-top:28px}#hd-lp.is-v3 .hd-mgroup-title{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}#hd-lp.is-v3 .hd-mgroup-title::after{content:"";flex:1;height:1px;background:var(--hd-line)}#hd-lp.is-v3 .hd-models{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}#hd-lp.is-v3 .hd-model{display:flex;flex-direction:column;background:#fff;border:1px solid var(--hd-line);border-radius:var(--hd-radius);padding:16px;text-decoration:none;color:var(--hd-ink);transition:box-shadow .2s,transform .2s,border-color .2s}#hd-lp.is-v3 .hd-model:hover{box-shadow:0 10px 28px rgba(17,24,39,.10);transform:translateY(-3px);border-color:var(--hd-green)}#hd-lp.is-v3 .hd-model-img{display:block;aspect-ratio:1/1;background:#fff;border-radius:6px;overflow:hidden;margin-bottom:12px}#hd-lp.is-v3 .hd-model-img img{width:100%;height:100%;object-fit:contain;transition:transform .3s}#hd-lp.is-v3 .hd-model:hover .hd-model-img img{transform:scale(1.04)}#hd-lp.is-v3 .hd-model-tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--hd-green);background:var(--hd-green-tint);border-radius:999px;padding:3px 8px;margin-bottom:8px}#hd-lp.is-v3 .hd-model-name{font-size:16px;line-height:1.3}#hd-lp.is-v3 .hd-model-code,#hd-lp.is-v3 .hd-model-meta{font-size:13px;color:var(--hd-muted);margin-top:2px}#hd-lp.is-v3 .hd-model-cta{margin-top:auto;padding-top:12px;font-weight:700;font-size:14px;color:var(--hd-ink)}#hd-lp.is-v3 .hd-model-cta::after{content:" \2192";color:var(--hd-green)}#hd-lp.is-v3 .hd-why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}#hd-lp.is-v3 .hd-why-item{display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:var(--hd-radius);background:var(--hd-tile-dark);color:#fff;text-decoration:none;transition:transform .2s}#hd-lp.is-v3 .hd-why-item:hover{transform:translateY(-3px)}#hd-lp.is-v3 .hd-why-ico{width:44px;height:44px;border-radius:50%;background:rgba(62,196,63,.15);color:var(--hd-green);display:flex;align-items:center;justify-content:center;margin-bottom:6px}#hd-lp.is-v3 .hd-why-ico svg{width:24px;height:24px}#hd-lp.is-v3 .hd-why-item strong{font-size:17px}#hd-lp.is-v3 .hd-why-item span:last-child{color:rgba(255,255,255,.8);font-size:14px}#hd-lp.is-v3 .hd-two{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}#hd-lp.is-v3 .hd-two img{width:100%;border-radius:var(--hd-radius);aspect-ratio:4/3;object-fit:cover}#hd-lp.is-v3 .hd-two p{font-size:16px;line-height:1.65}@media(max-width:1000px){#hd-lp.is-v3 .hd-models,#hd-lp.is-v3 .hd-why{grid-template-columns:repeat(2,minmax(0,1fr))}#hd-lp.is-v3 .hd-two{grid-template-columns:1fr}}</style><style>
+/* Footer pages design v3 (8 Dec 2026) */
+#hd-lp.is-v3 .hd-hero{position:relative;overflow:hidden;border-radius:var(--hd-radius);background:var(--hd-tile-dark);color:#fff;min-height:420px;display:flex;align-items:flex-end;margin-top:8px}#hd-lp.is-v3 .hd-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#hd-lp.is-v3 .hd-hero::before{content:"";position:absolute;inset:0;background:var(--hd-scrim-side);z-index:1}#hd-lp.is-v3 .hd-hero.is-plain{min-height:0;background:linear-gradient(120deg,#16201c 0%,#22302a 60%,#1c3a22 100%)}#hd-lp.is-v3 .hd-hero.is-plain::before{display:none}#hd-lp.is-v3 .hd-hero-inner{position:relative;z-index:2;padding:48px 40px;max-width:760px}#hd-lp.is-v3 .hd-eyebrow{display:inline-block;margin:0 0 12px;padding:4px 10px;border-radius:999px;background:var(--hd-green);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}#hd-lp.is-v3 .hd-hero h2{color:#fff;font-size:clamp(28px,3.4vw,42px);line-height:1.12;margin:0 0 14px;text-shadow:var(--hd-text-shadow)}#hd-lp.is-v3 .hd-hero .lead-answer,#hd-lp.is-v3 .hd-hero p{color:rgba(255,255,255,.92);text-shadow:var(--hd-text-shadow)}#hd-lp.is-v3 .hd-hero .lead-answer{font-size:16px}#hd-lp.is-v3 .hd-hero .lead-answer a{color:#fff}#hd-lp.is-v3 .hd-hero .action-row{margin-top:20px}#hd-lp.is-v3 .hd-trust-wrap{margin-top:12px}#hd-lp.is-v3 .hd-trust{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#hd-lp.is-v3 .hd-trust li{background:var(--hd-wash);border-radius:var(--hd-radius);padding:14px 16px;border-left:4px solid var(--hd-green)}#hd-lp.is-v3 .hd-trust strong{display:block;font-size:15px}#hd-lp.is-v3 .hd-trust span{font-size:13px;color:var(--hd-muted)}#hd-lp.is-v3 .hd-section.is-tool{padding-top:24px}#hd-lp.is-v3 .hd-section .head h2{position:relative;padding-top:14px}#hd-lp.is-v3 .hd-section .head h2::before{content:"";position:absolute;top:0;left:0;width:48px;height:4px;border-radius:2px;background:var(--hd-green)}#hd-lp.is-v3 .feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--hd-grid-gap);margin-top:16px}#hd-lp.is-v3 .feature{background:#fff;border:1px solid var(--hd-line);border-top:4px solid var(--hd-green);border-radius:var(--hd-radius);padding:20px;box-shadow:0 1px 2px rgba(17,24,39,.04);transition:box-shadow .2s,transform .2s}#hd-lp.is-v3 .feature:hover{box-shadow:0 8px 24px rgba(17,24,39,.08);transform:translateY(-2px)}#hd-lp.is-v3 .feature h3{margin:0 0 8px;font-size:17px}#hd-lp.is-v3 .fact-grid .fact{background:var(--hd-tile-dark);color:#fff;border-radius:var(--hd-radius);padding:18px}#hd-lp.is-v3 .fact-grid .fact strong{color:var(--hd-green);font-size:18px;display:block;margin-bottom:4px}#hd-lp.is-v3 .fact-grid .fact span{color:rgba(255,255,255,.85)}#hd-lp.is-v3 .hd-list li::marker{color:var(--hd-green)}#hd-lp.is-v3 .loc-table{border-radius:var(--hd-radius);overflow:hidden}#hd-lp.is-v3 .loc-table th{background:var(--hd-tile-dark);color:#fff}#hd-lp.is-v3 .faq details{background:#fff;border:1px solid var(--hd-line);border-radius:var(--hd-radius);margin:8px 0;padding:0}#hd-lp.is-v3 .faq summary{cursor:pointer;list-style:none;padding:16px 48px 16px 18px;font-weight:600;position:relative}#hd-lp.is-v3 .faq summary::-webkit-details-marker{display:none}#hd-lp.is-v3 .faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--hd-green-tint);color:var(--hd-green);font-weight:800;text-align:center;line-height:24px}#hd-lp.is-v3 .faq details[open] summary::after{content:"\2212"}#hd-lp.is-v3 .faq details>p,#hd-lp.is-v3 .faq details>div{padding:0 18px 16px;margin:0;color:var(--hd-muted)}#hd-lp.is-v3 .area-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}#hd-lp.is-v3 .area-links .hd-btn{justify-content:space-between;background:#fff;border:1px solid var(--hd-line);color:var(--hd-ink)}#hd-lp.is-v3 .area-links .hd-btn::after{content:"\2192";color:var(--hd-green);margin-left:8px}#hd-lp.is-v3 .area-links .hd-btn:hover{border-color:var(--hd-green)}#hd-lp.is-v3 .hd-cta-band{margin:32px 0 16px;border-radius:var(--hd-radius);background:linear-gradient(120deg,#16201c 0%,#1f3a25 100%);color:#fff}#hd-lp.is-v3 .hd-cta-band .hd-container{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;padding:32px}#hd-lp.is-v3 .hd-cta-band h2{color:#fff;margin:0 0 6px}#hd-lp.is-v3 .hd-cta-band p{color:rgba(255,255,255,.85);margin:0;max-width:560px}#hd-lp.is-v3 .hd-btn-light{background:#fff;color:var(--hd-ink);border:1px solid #fff}@media(max-width:900px){#hd-lp.is-v3 .hd-trust{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){#hd-lp.is-v3 .hd-hero{min-height:0;border-radius:0}#hd-lp.is-v3 .hd-hero::before{background:var(--hd-scrim-bottom)}#hd-lp.is-v3 .hd-hero-inner{padding:180px 18px 24px}#hd-lp.is-v3 .hd-hero.is-plain .hd-hero-inner{padding:28px 18px}#hd-lp.is-v3 .hd-cta-band .hd-container{padding:24px 18px}}
+</style>
+<style>
+/* Footer pages additions (fgen.js, 8 Dec 2026) */
+#hd-lp .hd-list{margin:12px 0 0;padding-left:20px}#hd-lp .hd-list li{margin:6px 0;line-height:1.55}
+#hd-lp .hd-section p+p,#hd-lp .feature p+p{margin-top:10px}
+#hd-lp .hd-section .hd-container>h3{margin:24px 0 8px}
+#hd-lp .hd-section .hd-container>p{max-width:var(--hd-prose);margin-top:10px}
+#hd-lp .lead-answer{font-size:17px;line-height:1.6;color:var(--hd-ink);max-width:860px}
+#hd-lp .updated{margin-top:12px;font-size:13px;color:var(--hd-muted)}
+#hd-lp .hd-figure{margin:16px 0;max-width:720px}#hd-lp .hd-figure img{border-radius:var(--hd-radius);width:100%;height:auto}
+#hd-lp .hd-form{margin:16px 0;padding:20px;border:1px solid var(--hd-line);border-radius:var(--hd-radius);background:#fff;max-width:760px}
+#hd-lp .hd-form input,#hd-lp .hd-form select{min-height:44px;padding:8px 12px;border:1px solid #cdd5ce;border-radius:6px;margin:4px 6px 4px 0;font-size:15px}
+#hd-lp .hd-form button,#hd-lp .hd-form input[type=submit]{background:var(--hd-green);color:#fff;border:0;font-weight:600}
+#hd-lp .feature-grid+.action-row,#hd-lp .loc-wrap+.action-row{margin-top:20px}
+#hd-lp .tool-wrap{margin-top:8px}
+</style>
+<style>
+/* Trade-in photo quote (scoped to #hd-lp .ti) */
+#hd-lp .ti{background:#172026;border-top:8px solid #3ec43f;border-radius:var(--hd-radius);padding:36px 32px 32px;color:#fff;scroll-margin-top:170px}
+#hd-lp .ti-head h2{font-family:"Arial Black",Arial,sans-serif;font-size:43px;line-height:1.08;letter-spacing:-.02em;color:#fff;max-width:900px}
+#hd-lp .ti-head p{margin:14px 0 24px;font-size:17px;line-height:1.55;max-width:720px;color:#e4e9e6}
+#hd-lp .ti-box{background:#fff;color:#172026;border-radius:8px;box-shadow:0 0 0 4px #3ec43f;padding:24px}
+#hd-lp .ti-box h3{margin:0 0 4px}
+#hd-lp .ti-box fieldset{border:0;margin:0 0 26px;padding:0;min-width:0}
+#hd-lp .ti-box legend{border:0;margin:0 0 4px;padding:0;width:auto;font-size:20px;line-height:1.3;font-weight:700;color:#172026}
+#hd-lp .ti-tip{margin:0 0 14px;color:var(--hd-muted);font-size:15px}
+#hd-lp .ti-shots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#hd-lp .ti-shot{position:relative;min-width:0}
+#hd-lp .ti-shot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;font-size:0}
+#hd-lp .ti-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:1;border:2px dashed #aab4ad;border-radius:8px;background:#f5f6f4;overflow:hidden}
+#hd-lp .ti-face svg{width:52%;height:auto;display:block}
+#hd-lp .ti-face img{width:100%!important;height:100%!important;object-fit:cover}
+#hd-lp .ti-face b{font-size:14px;font-weight:700}
+#hd-lp .ti-shot.is-main .ti-face{border-color:#3ec43f;background:#ecf9ec}
+#hd-lp .ti-shot.has-photo .ti-face{border-style:solid;border-color:#3ec43f}
+#hd-lp .ti-shot input:hover+.ti-face{border-color:#172026}
+#hd-lp .ti-shot input:focus-visible+.ti-face{outline:3px solid #172026;outline-offset:3px}
+#hd-lp .ti-cap{display:block;margin:8px 0 0;font-size:14px;line-height:1.35;font-weight:600}
+#hd-lp .ti-cap small{display:block;font-size:13px;font-weight:400;color:var(--hd-muted)}
+#hd-lp .ti-del{position:absolute;top:0;right:0;z-index:2;width:44px;height:44px;padding:0;border:6px solid transparent;border-radius:50%;background:#172026 padding-box;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+#hd-lp .ti-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#hd-lp .ti-f label,#hd-lp .ti-f .ti-lab{display:block;margin:0 0 6px;font-size:15px;font-weight:600}
+#hd-lp .ti-f label small{font-weight:400;color:var(--hd-muted);font-size:14px}
+#hd-lp .ti-f input,#hd-lp .ti-f select,#hd-lp .ti-f textarea{display:block;width:100%;min-height:50px;margin:0;padding:10px 12px;border:1px solid #aab4ad;border-radius:6px!important;background:#fff;color:#172026;font:16px/1.4 var(--hd-font)}
+#hd-lp .ti-f textarea{min-height:76px}
+#hd-lp .ti-f input:focus,#hd-lp .ti-f select:focus,#hd-lp .ti-f textarea:focus{outline:3px solid #3ec43f;outline-offset:0;border-color:#172026}
+#hd-lp .ti-f.is-bad input,#hd-lp .ti-f.is-bad select{border:2px solid #c00018}
+#hd-lp .ti-f.is-wide{grid-column:1/-1}
+#hd-lp .ti-yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#hd-lp .ti-yn label{position:relative;margin:0;font-weight:600}
+#hd-lp .ti-yn input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;cursor:pointer;margin:0}
+#hd-lp .ti-yn span{display:flex;align-items:center;justify-content:center;min-height:50px;border:1px solid #aab4ad;border-radius:6px}
+#hd-lp .ti-yn input:checked+span{background:#172026;border-color:#172026;color:#fff}
+#hd-lp .ti-yn input:focus-visible+span{outline:3px solid #3ec43f;outline-offset:2px}
+#hd-lp .ti-f.is-bad .ti-yn span{border:2px solid #c00018}
+#hd-lp .ti-note{margin:14px 0 0;padding:12px 14px;border-radius:6px;background:#f5f6f4;font-size:15px}
+#hd-lp .ti-want{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:10px 10px 10px 14px;border-radius:6px;background:#ecf9ec;font-size:15px}
+#hd-lp .ti-want button{flex:none;min-height:44px;padding:0 12px;border:0;background:none;text-decoration:underline;font:15px var(--hd-font);color:#172026;cursor:pointer}
+#hd-lp .ti-go{display:block;width:100%;min-height:72px;padding:12px 20px;border:0;border-radius:6px;background:#3ec43f;color:#172026;font:900 22px/1.2 "Arial Black",Arial,sans-serif;cursor:pointer}
+#hd-lp .ti-go:hover{box-shadow:0 0 0 3px #172026}
+#hd-lp .ti-go:focus-visible{outline:3px solid #172026;outline-offset:3px}
+#hd-lp .ti-go:disabled{opacity:.65;cursor:default;box-shadow:none}
+#hd-lp .ti-small{margin:12px 0 0;font-size:14px;color:var(--hd-muted)}
+#hd-lp .ti-small a,#hd-lp .ti-err a,#hd-lp .ti-done p a{text-decoration:underline}
+#hd-lp .ti-err{margin:0 0 14px;padding:12px 14px;border-radius:6px;background:#fdecee;color:#8f0012;font-size:15px;font-weight:600}
+#hd-lp .ti-done h3{font-size:28px;margin:0 0 10px}
+#hd-lp .ti-done h3:focus{outline:0}
+#hd-lp .ti-done p{font-size:17px;max-width:640px;margin:0 0 10px}
+#hd-lp .ti-done .action-row{margin-top:20px}
+#hd-lp .ti-done .hd-btn-primary,#hd-lp .ti-steps+.action-row .hd-btn-primary{color:#172026}
+#hd-lp .ti-hp{position:absolute;left:-9999px}
+#hd-lp .ti [hidden],#hd-lp .ti-box [hidden]{display:none!important}
+#hd-lp .ti-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:0;padding:0;list-style:none}
+#hd-lp .ti-steps strong{display:block;font-size:19px;margin:0 0 4px}
+#hd-lp .ti-two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--hd-col-gap)}
+@media(max-width:900px){
+  #hd-lp .ti-head h2{font-size:34px}
+  #hd-lp .ti-shots{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #hd-lp .ti-shot{grid-column:span 2}
+  #hd-lp .ti-shot.is-main,#hd-lp .ti-shot.is-main+.ti-shot{grid-column:span 3}
+  #hd-lp .ti-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #hd-lp .ti-steps,#hd-lp .ti-two{grid-template-columns:minmax(0,1fr);gap:20px}
+}
+@media(max-width:600px){
+  #hd-lp .ti{padding:24px 12px 14px}
+  #hd-lp .ti-head h2{font-size:29px}
+  #hd-lp .ti-head p{font-size:16px;margin:10px 0 18px}
+  #hd-lp .ti-box{padding:18px 14px}
+  #hd-lp .ti-shots{gap:10px}
+  #hd-lp .ti-face{aspect-ratio:4/3}
+  #hd-lp .ti-face b{font-size:13px}
+  #hd-lp .ti-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+}
+</style>
+<div id="hd-lp" class="is-framed is-v3">
+
+<section class="ti" id="trade-in-quote" aria-labelledby="ti-title">
+  <div class="ti-head">
+    <h2 id="ti-title">Send a photo. Get a price for your old wheels.</h2>
+    <p>Take a few photos of your old mags and tyres and our wheel team will email you a trade-in price. Full matching sets of 4 in roadworthy condition get at least $250 credit towards new wheels and tyres.</p>
+  </div>
+  <div class="ti-box">
+    <form id="ti-form" novalidate>
+      <div class="ti-want" id="ti-want" hidden><span>New wheels you're looking at: <b id="ti-want-name"></b></span><button type="button" id="ti-want-x">Remove</button></div>
+
+      <fieldset>
+        <legend>Add your photos</legend>
+        <p class="ti-tip">Start with one photo of all four. The others help us give you a firmer price.</p>
+        <div class="ti-shots" id="ti-shots">
+          <div class="ti-shot is-main" data-label="All four wheels">
+            <input type="file" accept="image/*" id="ti-p1" aria-label="Add a photo of all four wheels">
+            <span class="ti-face"><svg viewBox="0 0 64 64" fill="none" stroke="#172026" stroke-width="3" aria-hidden="true"><circle cx="18" cy="18" r="13"/><circle cx="46" cy="18" r="13"/><circle cx="18" cy="46" r="13"/><circle cx="46" cy="46" r="13"/><circle cx="18" cy="18" r="4"/><circle cx="46" cy="18" r="4"/><circle cx="18" cy="46" r="4"/><circle cx="46" cy="46" r="4"/></svg><b>Add photo</b></span>
+            <span class="ti-cap">All four wheels<small>Needed</small></span>
+          </div>
+          <div class="ti-shot" data-label="One wheel close up">
+            <input type="file" accept="image/*" id="ti-p2" aria-label="Add a photo of one wheel close up">
+            <span class="ti-face"><svg viewBox="0 0 64 64" fill="none" stroke="#172026" stroke-width="3" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="5"/><path d="M32 27V12M36.8 30.5l14.2-4.7M35 36l8.800 12.200M29 36l-8.800 12.200M27.200 30.500l-14.200-4.700"/></svg><b>Add photo</b></span>
+            <span class="ti-cap">One wheel close up<small>Straight on</small></span>
+          </div>
+          <div class="ti-shot" data-label="Tyre size">
+            <input type="file" accept="image/*" id="ti-p3" aria-label="Add a photo of the tyre size on the sidewall">
+            <span class="ti-face"><svg viewBox="0 0 64 64" fill="none" stroke="#172026" stroke-width="3" aria-hidden="true"><path d="M4 50a28 28 0 0 1 56 0M18 50a14 14 0 0 1 28 0"/><text x="32" y="16" text-anchor="middle" font-family="Arial" font-weight="700" font-size="11" fill="#172026" stroke="none">225/45R17</text></svg><b>Add photo</b></span>
+            <span class="ti-cap">Tyre size<small>On the side of the tyre</small></span>
+          </div>
+          <div class="ti-shot" data-label="Tyre tread">
+            <input type="file" accept="image/*" id="ti-p4" aria-label="Add a photo of the tyre tread">
+            <span class="ti-face"><svg viewBox="0 0 64 64" fill="none" stroke="#172026" stroke-width="3" aria-hidden="true"><rect x="14" y="4" width="36" height="56" rx="8"/><path d="M26 4v56M38 4v56M14 16l12 6M14 32l12 6M14 48l12 6M50 16l-12 6M50 32l-12 6M50 48l-12 6"/></svg><b>Add photo</b></span>
+            <span class="ti-cap">Tyre tread<small>So we can see the wear</small></span>
+          </div>
+          <div class="ti-shot" data-label="Damage">
+            <input type="file" accept="image/*" id="ti-p5" aria-label="Add a photo of any damage">
+            <span class="ti-face"><svg viewBox="0 0 64 64" fill="none" stroke="#172026" stroke-width="3" aria-hidden="true"><path d="M8 56A40 40 0 0 1 56 8M20 58A32 32 0 0 1 58 20"/><path d="M17 31l7 1-2 6 7 1M33 14l3 6 6-2 2 6"/></svg><b>Add photo</b></span>
+            <span class="ti-cap">Any damage<small>Scrapes, dents or cracks</small></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>About your set</legend>
+        <p class="ti-tip">Not sure? Leave it blank and we'll work from the photos.</p>
+        <div class="ti-grid">
+          <div class="ti-f" id="ti-f-fullSet" role="group" aria-labelledby="ti-l1"><span class="ti-lab" id="ti-l1">Four matching wheels?</span><div class="ti-yn"><label><input type="radio" name="fullSet" value="Yes"><span>Yes</span></label><label><input type="radio" name="fullSet" value="No"><span>No</span></label></div></div>
+          <div class="ti-f" id="ti-f-tyres" role="group" aria-labelledby="ti-l2"><span class="ti-lab" id="ti-l2">Tyres still on them?</span><div class="ti-yn"><label><input type="radio" name="tyres" value="Yes"><span>Yes</span></label><label><input type="radio" name="tyres" value="No"><span>No</span></label></div></div>
+          <div class="ti-f"><label for="ti-condition">Condition</label><select id="ti-condition" name="condition"><option value="">Choose one</option><option>Tidy, no marks</option><option>Light marks or kerb scrapes</option><option>Heavy kerbing or peeling paint</option><option>Buckled, cracked or repaired</option></select></div>
+          <div class="ti-f"><label for="ti-wheels">Wheel brand or model</label><input id="ti-wheels" name="wheels" type="text" maxlength="120" placeholder="e.g. Enkei, or factory Mazda" autocomplete="off"></div>
+          <div class="ti-f"><label for="ti-rim">Rim size</label><select id="ti-rim" name="rim"><option value="">Choose one</option><option>14 inch or smaller</option><option>15 inch</option><option>16 inch</option><option>17 inch</option><option>18 inch</option><option>19 inch</option><option>20 inch</option><option>21 inch</option><option>22 inch or bigger</option></select></div>
+          <div class="ti-f"><label for="ti-vehicle">Car they came off</label><input id="ti-vehicle" name="vehicle" type="text" maxlength="100" placeholder="e.g. 2018 Mazda 3" autocomplete="off"></div>
+          <div class="ti-f is-wide"><label for="ti-notes">Anything else we should know?</label><textarea id="ti-notes" name="notes" maxlength="1000"></textarea></div>
+        </div>
+        <p class="ti-note" id="ti-rule" hidden>The $250 minimum is for full matching sets of 4 with roadworthy wheels and tyres. Send your photos anyway and we'll tell you if we can make an offer.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Where should we send your price?</legend>
+        <p class="ti-tip">We only use these details to reply about your trade-in.</p>
+        <div class="ti-grid">
+          <div class="ti-f" id="ti-f-name"><label for="ti-name">Your name</label><input id="ti-name" name="name" type="text" maxlength="80" autocomplete="name"></div>
+          <div class="ti-f" id="ti-f-email"><label for="ti-email">Email</label><input id="ti-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email"></div>
+          <div class="ti-f"><label for="ti-mobile">Mobile <small>(optional)</small></label><input id="ti-mobile" name="mobile" type="tel" maxlength="25" autocomplete="tel"></div>
+        </div>
+      </fieldset>
+
+      <div class="ti-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="ti-err" id="ti-err" role="alert" hidden></p>
+      <button class="ti-go" id="ti-go" type="submit">Get my trade-in price</button>
+      <p class="ti-small">Your photos go to the Hyper Drive team only. See our <a href="https://www.hyperdrive.co.nz/pages/privacy-policy-new">privacy policy</a>.</p>
+    </form>
+    <div class="ti-done" id="ti-done" hidden>
+      <h3 tabindex="-1" id="ti-done-h">Thanks, we've got your photos</h3>
+      <p>Your reference is <b id="ti-ref"></b>. Our wheel team will look at your set and email a price to <b id="ti-sent"></b>.</p>
+      <p>If you don't see our email, check your junk folder or call <a href="tel:+6495802403">09 580 2403</a>.</p>
+      <div class="action-row"><a class="hd-btn hd-btn-primary" id="ti-next" href="https://www.hyperdrive.co.nz/products/landing/228/wheels">Choose your new wheels</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="hd-section" aria-labelledby="ti-how"><div class="hd-container">
+<div class="head is-wide"><h2 id="ti-how">How wheel trade-in works</h2></div>
+<ol class="ti-steps">
+<li><strong>Send your photos</strong>Use the form above. It works straight from your phone.</li>
+<li><strong>Get your price by email</strong>Our wheel team prices your set from the photos.</li>
+<li><strong>Bring them to Penrose</strong>We check the set, then take the credit off your new wheels and tyres.</li>
+</ol>
+</div></section>
+
+<section class="hd-section is-wash" aria-labelledby="ti-rules"><div class="hd-container"><div class="ti-two">
+<div>
+<div class="head is-wide"><h2 id="ti-rules">What gets the $250 minimum</h2></div>
+<ul class="hd-list">
+<li>A <strong>full set of 4 wheels and 4 tyres</strong>, the same make, model, size and colour.</li>
+<li>Wheels and tyres in <strong>roadworthy condition</strong>, meaning they would pass a WOF inspection.</li>
+<li>You're buying <strong>new wheels and tyres</strong> from Hyper Drive. The trade-in is a credit, not cash.</li>
+<li>The trade-in is done <strong>in store at Penrose</strong>. It isn't available online or at other locations.</li>
+<li>It can't be combined with any other offer, promotion or discount.</li>
+</ul>
+</div>
+<div>
+<h3>Hyper Drive Penrose</h3>
+<p>434 Church Street East, Penrose, Auckland<br><a class="inline" href="tel:+6495802403">09 580 2403</a> (option 1)<br><a class="inline" href="mailto:drive@hyper.co.nz">drive@hyper.co.nz</a></p>
+<p>Monday to Friday 8am to 5pm<br>Saturday 9am to 1pm</p>
+<p>You can also bring your set in without sending photos first.</p>
+</div>
+</div></div></section>
+
+<section class="hd-section" aria-labelledby="ti-faq"><div class="hd-container">
+<div class="copy-block"><div class="head"><h2 id="ti-faq">Trade-in FAQs</h2></div>
+<div class="faq">
+<details><summary>How much will Hyper Drive give me for my old mag wheels?</summary><p>At least $250 credit for a full matching set of 4 wheels and tyres in roadworthy condition, used towards new wheels and tyres at our Penrose store. Send photos and our wheel team will email you a price for your set.</p></details>
+<details><summary>Can I get a trade-in price without coming in?</summary><p>Yes. Add your photos to the form on this page and we email you a price. We confirm it when you bring the set to Penrose, because some damage does not show in photos.</p></details>
+<details><summary>What photos should I send?</summary><p>Send one photo of all four wheels first. Then add a close up of one wheel, the size on the side of the tyre, the tread and any damage.</p></details>
+<details><summary>Can I trade in wheels without tyres, or fewer than four?</summary><p>The $250 minimum is only for full matching sets of 4 with tyres. You can still send photos and we will tell you if we can make an offer.</p></details>
+<details><summary>Can I use the trade-in with a sale price or promo code?</summary><p>No. The trade-in cannot be combined with any other offer, promotion or discount.</p></details>
+</div></div>
+</div></section>
+
+<section class="hd-section is-wash" aria-labelledby="ti-rel"><div class="hd-container">
+<div class="head is-wide"><h2 id="ti-rel">Related pages</h2></div>
+<nav class="area-links" aria-label="Related pages">
+<a class="hd-btn hd-btn-outline" href="https://www.hyperdrive.co.nz/products/landing/228/wheels">Shop mag wheels</a>
+<a class="hd-btn hd-btn-outline" href="https://www.hyperdrive.co.nz/products/category/1725/wheel-tyre-packages">Wheel and tyre packages</a>
+<a class="hd-btn hd-btn-outline" href="https://www.hyperdrive.co.nz/pages/fitment-guide">Wheel fitment guide</a>
+<a class="hd-btn hd-btn-outline" href="https://www.hyperdrive.co.nz/pages/hyper-drive-superstore">Penrose Superstore</a>
+<a class="hd-btn hd-btn-outline" href="https://www.hyperdrive.co.nz/pages/finance">Finance</a>
+</nav>
+</div></section>
+</div>
+
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwOoxFN-8UmjvmKegDJLF8Re3TYmBYvy-NOkba_suYVAULzE3nOfRHNyDcW1ImiTAIVyA/exec';
+  var MAX_SIDE = 1600;
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('ti-form');
+  if (!form) return;
+  var photos = {};
+  var want = null;
+
+  // Arriving from a wheel page: remember which wheel, so the team can price the whole deal.
+  var from = /^https?:\/\/(?:www\.)?hyperdrive\.co\.nz\/product\/(\d+)\/([a-z0-9-]+)/i.exec(document.referrer);
+  if (from) {
+    want = {
+      url: 'https://www.hyperdrive.co.nz/product/' + from[1] + '/' + from[2].toLowerCase(),
+      name: from[2].split('-').filter(Boolean).map(function (w) {
+        return /^(dtm|bgw|roh|kmc|xd|oz|bbs|rdr|rck|mak|hd|oem|oe|gt|rs|ii|iii)$|\d/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1);
+      }).join(' ')
+    };
+    $('ti-want-name').textContent = want.name;
+    $('ti-want').hidden = false;
+    $('ti-want-x').onclick = function () { want = null; $('ti-want').hidden = true; };
+  }
+
+  // Redrawing each photo shrinks it for mobile data and strips the hidden location a phone saves in it.
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+      img.src = url;
+    });
+  }
+
+  function showError(html) {
+    $('ti-err').innerHTML = html;
+    $('ti-err').hidden = false;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#ti-shots .ti-shot'), function (shot) {
+    var input = shot.querySelector('input');
+    var face = shot.querySelector('.ti-face');
+    var empty = face.innerHTML;
+    var label = shot.getAttribute('data-label');
+
+    function clear() {
+      delete photos[label];
+      face.innerHTML = empty;
+      input.value = '';
+      shot.classList.remove('has-photo');
+      var x = shot.querySelector('.ti-del');
+      if (x) x.remove();
+    }
+
+    input.addEventListener('change', function () {
+      if (!input.files || !input.files[0]) return;
+      $('ti-err').hidden = true;
+      face.innerHTML = '<b>Adding…</b>';
+      photos[label] = shrink(input.files[0]);
+      photos[label].then(function (data) {
+        var img = new Image();
+        img.alt = label;
+        img.src = data;
+        face.innerHTML = '';
+        face.appendChild(img);
+        shot.classList.add('has-photo');
+        if (!shot.querySelector('.ti-del')) {
+          var x = document.createElement('button');
+          x.type = 'button';
+          x.className = 'ti-del';
+          x.setAttribute('aria-label', 'Remove photo: ' + label);
+          x.textContent = '×';
+          x.onclick = function () { clear(); input.focus(); };
+          shot.appendChild(x);
+        }
+      }, function () {
+        clear();
+        showError('We couldn\'t open that photo. Try a JPG or PNG, or add it from your phone.');
+      });
+    });
+  });
+
+  function value(name) {
+    var el = form.elements[name];
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  form.addEventListener('change', function () {
+    $('ti-rule').hidden = !(value('fullSet') === 'No' || value('tyres') === 'No' || value('condition').indexOf('Buckled') === 0);
+  });
+
+  function check(name, ok) {
+    $('ti-f-' + name).classList.toggle('is-bad', !ok);
+    $('ti-' + name).setAttribute('aria-invalid', String(!ok));
+    return ok;
+  }
+
+  ['name', 'email'].forEach(function (name) {
+    $('ti-' + name).addEventListener('input', function () {
+      if ($('ti-f-' + name).classList.contains('is-bad')) { check(name, true); $('ti-err').hidden = true; }
+    });
+  });
+
+  function fail() {
+    showError('That didn\'t send. Your photos are still here, so please try again. If it keeps happening, email them to ' +
+      '<a href="mailto:drive@hyper.co.nz">drive@hyper.co.nz</a> or call <a href="tel:+6495802403">09 580 2403</a>.');
+  }
+
+  function busy(on) {
+    $('ti-go').disabled = on;
+    $('ti-go').textContent = on ? 'Sending your photos…' : 'Get my trade-in price';
+  }
+
+  function done(ref) {
+    $('ti-ref').textContent = ref;
+    $('ti-sent').textContent = value('email');
+    if (want) {
+      $('ti-next').href = want.url;
+      $('ti-next').textContent = 'Back to ' + want.name;
+    }
+    form.hidden = true;
+    $('ti-done').hidden = false;
+    $('trade-in-quote').scrollIntoView({ block: 'start' });
+    $('ti-done-h').focus({ preventScroll: true });
+    (window.dataLayer = window.dataLayer || []).push({ event: 'trade_in_quote_request' });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('ti-err').hidden = true;
+    var labels = Array.prototype.map.call(document.querySelectorAll('#ti-shots .ti-shot'), function (s) { return s.getAttribute('data-label'); })
+      .filter(function (l) { return photos[l]; });
+    var okName = check('name', !!value('name'));
+    var okEmail = check('email', /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(value('email')));
+    if (!photos['All four wheels']) {
+      showError('Add a photo of all four wheels so we can price them.');
+      $('ti-p1').focus();
+      $('ti-shots').scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (!okName || !okEmail) {
+      showError(!okName ? 'Add your name so we know who to reply to.' : 'Check your email address. That\'s where we send the price.');
+      $(okName ? 'ti-email' : 'ti-name').focus();
+      return;
+    }
+
+    busy(true);
+    Promise.all(labels.map(function (l) { return photos[l]; })).then(function (images) {
+      var body = {
+        photos: images.map(function (d, i) { return { label: labels[i], data: d.split(',')[1] }; }),
+        wantName: want ? want.name : '',
+        wantUrl: want ? want.url : ''
+      };
+      ['name', 'email', 'mobile', 'vehicle', 'wheels', 'rim', 'fullSet', 'tyres', 'condition', 'notes', 'website'].forEach(function (k) { body[k] = value(k); });
+      var stop = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (stop) stop.abort(); }, 90000);
+      // text/plain keeps this a simple request. Google Apps Script can't answer a CORS preflight.
+      return fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        signal: stop ? stop.signal : undefined
+      }).then(function (r) { return r.json(); }).then(function (r) { clearTimeout(timer); return r; });
+    }).then(function (r) {
+      busy(false);
+      if (r.ok) done(r.ref); else fail();
+    }).catch(function () { busy(false); fail(); });
+  });
+})();
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.hyperdrive.co.nz/"},{"@type":"ListItem","position":2,"name":"Wheel trade-in","item":"https://www.hyperdrive.co.nz/pages/trade-in-wheels-tyres"}]},{"@type":"WebPage","name":"Mag Wheel Trade-In: Send a Photo, Get a Price | Hyper Drive","url":"https://www.hyperdrive.co.nz/pages/trade-in-wheels-tyres","description":"Send photos of your old mag wheels and tyres and Hyper Drive will email you a trade-in price. At least $250 credit for eligible sets of 4, at Penrose, Auckland.","inLanguage":"en-NZ","publisher":{"@id":"https://www.hyperdrive.co.nz/#store"}},{"@type":"AutoPartsStore","@id":"https://www.hyperdrive.co.nz/#store","name":"Hyper Drive","url":"https://www.hyperdrive.co.nz/","telephone":"+64 9 580 2403","address":{"@type":"PostalAddress","streetAddress":"434 Church Street East","addressLocality":"Penrose, Auckland","addressCountry":"NZ"},"sameAs":["https://instagram.com/hyperdrivenz/","https://www.facebook.com/HyperDrive737"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much will Hyper Drive give me for my old mag wheels?","acceptedAnswer":{"@type":"Answer","text":"At least $250 credit for a full matching set of 4 wheels and tyres in roadworthy condition, used towards new wheels and tyres at our Penrose store. Send photos and our wheel team will email you a price for your set."}},{"@type":"Question","name":"Can I get a trade-in price without coming in?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add your photos to the form on this page and we email you a price. We confirm it when you bring the set to Penrose, because some damage does not show in photos."}},{"@type":"Question","name":"What photos should I send?","acceptedAnswer":{"@type":"Answer","text":"Send one photo of all four wheels first. Then add a close up of one wheel, the size on the side of the tyre, the tread and any damage."}},{"@type":"Question","name":"Can I trade in wheels without tyres, or fewer than four?","acceptedAnswer":{"@type":"Answer","text":"The $250 minimum is only for full matching sets of 4 with tyres. You can still send photos and we will tell you if we can make an offer."}},{"@type":"Question","name":"Can I use the trade-in with a sale price or promo code?","acceptedAnswer":{"@type":"Answer","text":"No. The trade-in cannot be combined with any other offer, promotion or discount."}}]}]}</script>
