@@ -648,7 +648,8 @@
   // Redrawing each photo shrinks it for mobile data and strips the hidden location a phone saves in it.
   function shrink(file) {
     return new Promise(function (resolve, reject) {
-      var url = URL.createObjectURL(file);
+      // The site's security policy blocks blob: images, so the photo is read as a data: URL.
+      var reader = new FileReader();
       var img = new Image();
       img.onload = function () {
         var scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
@@ -659,11 +660,11 @@
         ctx.fillStyle = '#fff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
         resolve(canvas.toDataURL('image/jpeg', 0.82));
       };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
-      img.src = url;
+      img.onerror = reader.onerror = function () { reject(new Error('unreadable')); };
+      reader.onload = function () { img.src = reader.result; };
+      reader.readAsDataURL(file);
     });
   }
 
