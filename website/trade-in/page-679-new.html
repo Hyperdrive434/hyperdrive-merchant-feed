@@ -441,6 +441,10 @@
 #hd-lp .ti-f label small{font-weight:400;color:var(--hd-muted);font-size:14px}
 #hd-lp .ti-f input,#hd-lp .ti-f select,#hd-lp .ti-f textarea{display:block;width:100%;min-height:50px;margin:0;padding:10px 12px;border:1px solid #aab4ad;border-radius:6px!important;background:#fff;color:#172026;font:16px/1.4 var(--hd-font)}
 #hd-lp .ti-f textarea{min-height:76px}
+#hd-lp .ti-money{position:relative}
+#hd-lp .ti-money span{position:absolute;left:14px;top:0;line-height:50px;font-weight:600}
+#hd-lp .ti-money input{padding-left:30px}
+#hd-lp .ti-hint{display:block;margin:6px 0 0;font-size:14px;color:var(--hd-muted)}
 #hd-lp .ti-f input:focus,#hd-lp .ti-f select:focus,#hd-lp .ti-f textarea:focus{outline:3px solid #3ec43f;outline-offset:0;border-color:#172026}
 #hd-lp .ti-f.is-bad input,#hd-lp .ti-f.is-bad select{border:2px solid #c00018}
 #hd-lp .ti-f.is-wide{grid-column:1/-1}
@@ -547,6 +551,7 @@
           <div class="ti-f"><label for="ti-wheels">Wheel brand or model</label><input id="ti-wheels" name="wheels" type="text" maxlength="120" placeholder="e.g. Enkei, or factory Mazda" autocomplete="off"></div>
           <div class="ti-f"><label for="ti-rim">Rim size</label><select id="ti-rim" name="rim"><option value="">Choose one</option><option>14 inch or smaller</option><option>15 inch</option><option>16 inch</option><option>17 inch</option><option>18 inch</option><option>19 inch</option><option>20 inch</option><option>21 inch</option><option>22 inch or bigger</option></select></div>
           <div class="ti-f"><label for="ti-vehicle">Car they came off</label><input id="ti-vehicle" name="vehicle" type="text" maxlength="100" placeholder="e.g. 2018 Mazda 3" autocomplete="off"></div>
+          <div class="ti-f"><label for="ti-hoping">What are you hoping to get? <small>(optional)</small></label><div class="ti-money"><span aria-hidden="true">$</span><input id="ti-hoping" name="hoping" type="text" inputmode="numeric" maxlength="20" autocomplete="off" aria-describedby="ti-hoping-h"></div><small class="ti-hint" id="ti-hoping-h">A rough figure is fine. We price every set from the photos.</small></div>
           <div class="ti-f is-wide"><label for="ti-notes">Anything else we should know?</label><textarea id="ti-notes" name="notes" maxlength="1000"></textarea></div>
         </div>
         <p class="ti-note" id="ti-rule" hidden>The $250 minimum is for full matching sets of 4 with roadworthy wheels and tyres. Send your photos anyway and we'll tell you if we can make an offer.</p>
@@ -794,7 +799,7 @@
         wantName: want ? want.name : '',
         wantUrl: want ? want.url : ''
       };
-      ['name', 'email', 'mobile', 'vehicle', 'wheels', 'rim', 'fullSet', 'tyres', 'condition', 'notes', 'website'].forEach(function (k) { body[k] = value(k); });
+      ['name', 'email', 'mobile', 'vehicle', 'wheels', 'rim', 'fullSet', 'tyres', 'condition', 'hoping', 'notes', 'website'].forEach(function (k) { body[k] = value(k); });
       var stop = window.AbortController ? new AbortController() : null;
       var timer = setTimeout(function () { if (stop) stop.abort(); }, 90000);
       // text/plain keeps this a simple request. Google Apps Script can't answer a CORS preflight.
