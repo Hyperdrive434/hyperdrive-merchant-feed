@@ -1,0 +1,165 @@
+<!-- HYPER DRIVE: TRADE-IN OFFER. Opened from the offer email. Source: /mnt/project-files/wheels/trade-in/src/offer-page.html -->
+<style>
+#hd-offer{max-width:1000px;margin:0 auto 40px;color:#172026;font:16px/1.5 Inter,Arial,sans-serif}
+#hd-offer *{box-sizing:border-box}
+#hd-offer [hidden]{display:none!important}
+#hd-offer .of-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+#hd-offer .of-cols.is-one{grid-template-columns:minmax(0,520px);justify-content:center}
+#hd-offer .of-card{background:#fff;border:1px solid #dfe3df;border-radius:8px;padding:20px;margin:0 0 16px}
+#hd-offer .of-card.is-done{border:2px solid #3ec43f}
+#hd-offer h2{font-size:26px;line-height:1.2;font-weight:800;margin:0 0 14px;color:#172026;text-transform:none}
+#hd-offer h3{font-size:20px;line-height:1.3;font-weight:700;margin:0 0 12px;color:#172026}
+#hd-offer p{margin:0 0 10px;font-size:16px}
+#hd-offer .of-pic{display:block;width:100%;max-width:280px;height:auto;margin:0 auto 14px}
+#hd-offer .of-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #dfe3df}
+#hd-offer .of-row span:last-child{white-space:nowrap}
+#hd-offer .of-row.is-total{border-top:2px solid #172026;font-size:25px;font-weight:800}
+#hd-offer .of-small{font-size:15px;color:#4d5768}
+#hd-offer label{display:block;font-size:16px;font-weight:600;margin:0 0 6px}
+#hd-offer label small{font-size:14px;font-weight:400;color:#4d5768}
+#hd-offer input,#hd-offer textarea{display:block;width:100%;min-height:50px;margin:0 0 16px;padding:10px 12px;border:1px solid #8a948c;border-radius:6px;background:#fff;color:#172026;font:16px/1.4 Inter,Arial,sans-serif}
+#hd-offer textarea{min-height:84px}
+#hd-offer input:focus,#hd-offer textarea:focus{outline:3px solid #3ec43f;border-color:#172026}
+#hd-offer .of-go{display:block;width:100%;min-height:58px;border:0;border-radius:6px;background:#3ec43f;color:#172026;font:800 18px Inter,Arial,sans-serif;cursor:pointer}
+#hd-offer .of-go:hover{box-shadow:0 0 0 3px #172026}
+#hd-offer .of-go:disabled{opacity:.65;cursor:default;box-shadow:none}
+#hd-offer .of-go:focus-visible,#hd-offer .of-call:focus-visible{outline:3px solid #172026;outline-offset:3px}
+#hd-offer .of-call{display:flex;align-items:center;justify-content:center;min-height:48px;margin:12px 0 0;border:1px solid #172026;border-radius:6px;color:#172026;font-weight:600;text-decoration:none}
+#hd-offer .of-err{padding:12px 14px;border-radius:6px;background:#fdecee;color:#8f0012;font-weight:600}
+@media(max-width:760px){#hd-offer .of-cols{grid-template-columns:minmax(0,1fr)}#hd-offer .of-card{padding:18px 16px}}
+</style>
+<div id="hd-offer">
+  <div class="of-card" id="of-wait"><p role="status" id="of-status">Opening your offer…</p><a class="of-call" id="of-wait-call" href="tel:+6495802403" hidden>Call 09 580 2403</a></div>
+  <div class="of-cols" id="of-main" hidden>
+    <div class="of-card" id="of-set"><img class="of-pic" id="of-pic" alt="" hidden><h3>Your new set</h3><div id="of-items"></div><p class="of-small" id="of-fitted" hidden>Tyres fitted to the wheels and balanced, with new valves and wheel nuts.</p></div>
+    <div>
+      <div class="of-card"><h2 id="of-title"></h2><div id="of-sums"></div><p class="of-small" id="of-ends"></p></div>
+      <div class="of-card" id="of-ask"><button type="button" class="of-go" id="of-start">Accept this offer</button><p style="margin:12px 0 0;text-align:center">You don't pay anything yet. We call you to sort out the rest.</p><a class="of-call" href="tel:+6495802403">Ask a question: 09 580 2403</a></div>
+      <form class="of-card" id="of-form" novalidate hidden>
+        <h3 id="of-form-h" tabindex="-1">Where can we call you?</h3>
+        <label for="of-mobile">Mobile</label><input id="of-mobile" type="tel" autocomplete="tel" maxlength="25">
+        <label for="of-plate">Number plate <small>(so we can check the fit)</small></label><input id="of-plate" type="text" maxlength="10" autocapitalize="characters" autocomplete="off">
+        <label for="of-day">What day suits you? <small>(optional, we'll confirm it when we call)</small></label><input id="of-day" type="date">
+        <label for="of-note" id="of-note-l">Anything else? <small>(optional)</small></label><textarea id="of-note" maxlength="600"></textarea>
+        <p class="of-err" id="of-err" role="alert" hidden></p>
+        <button type="submit" class="of-go" id="of-send">Confirm my offer</button>
+      </form>
+      <div class="of-card is-done" id="of-done" hidden><h3 id="of-done-h" tabindex="-1">You're all set</h3><p>We've got your answer. Our wheel team will check everything and give you a call to confirm a time.</p><p style="margin:0">When you come in, bring your old wheels to 434 Church Street East, Penrose.</p></div>
+      <p class="of-small" id="of-terms"></p>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwOoxFN-8UmjvmKegDJLF8Re3TYmBYvy-NOkba_suYVAULzE3nOfRHNyDcW1ImiTAIVyA/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('hd-offer')) return;
+  var robots = document.createElement('meta');
+  robots.name = 'robots';
+  robots.content = 'noindex';
+  document.head.appendChild(robots);
+
+  /* The team's pricing page opens this page in a small window to read a product, because Google can't read our website directly. */
+  var look = /^#lookup=(\/product\/\d+\/[a-z0-9-]*)$/.exec(location.hash);
+  if (look) {
+    $('of-status').textContent = 'Getting the product details…';
+    fetch(look[1], { credentials: 'omit' }).then(function (r) { return r.ok ? r.text() : ''; }).then(read).catch(function () { return null; }).then(function (product) {
+      if (window.opener) window.opener.postMessage({ hdLookup: look[1], product: product }, '*');
+      window.close();
+    });
+    return;
+  }
+  function read(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var name = doc.querySelector('h1 [itemprop="name"]'), image = doc.querySelector('meta[property="og:image"]');
+    var number = function (key) { var m = new RegExp('initialOptionData = \\{[^}]*?"' + key + '":([\\d.]+)').exec(html); return m ? Number(m[1]) : 0; };
+    var list = number('listPrice') || number('salePrice'), special = number('specialPrice');
+    var price = special > 0 && special < list ? special : list;
+    if (!name || !price) return null;
+    var text = name.textContent.trim();
+    return { name: text, price: price, was: list, image: image ? image.content : '', isPackage: /package/i.test(text) };
+  }
+
+  /* The offer. Its key is kept out of the address bar once read. */
+  var key = (/^#o=(TI-\d+-[a-f0-9]+)$/.exec(location.hash) || [])[1], offer;
+  try {
+    if (key) sessionStorage.setItem('hd-offer', key); else key = sessionStorage.getItem('hd-offer');
+  } catch (e) {}
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+  function post(body) {
+    // text/plain keeps this a simple request. Google Apps Script can't answer a CORS preflight.
+    return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function stop(text) {
+    $('of-main').hidden = true;
+    $('of-wait').hidden = $('of-wait-call').hidden = false;
+    $('of-status').textContent = text;
+  }
+  function money(n) { return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function row(parent, a, b, cls) {
+    var div = parent.appendChild(document.createElement('div'));
+    div.className = 'of-row' + (cls ? ' ' + cls : '');
+    [a, b].forEach(function (t) { div.appendChild(document.createElement('span')).textContent = t; });
+  }
+  function finished() {
+    $('of-ask').hidden = $('of-form').hidden = true;
+    $('of-done').hidden = false;
+  }
+
+  if (!key) return stop('Open this page from the button in your offer email. If that doesn\'t work, give us a call.');
+  post({ action: 'offer', o: key }).then(function (r) {
+    if (!r.ok) return stop('We couldn\'t find that offer. Try the button in your email again, or give us a call.');
+    offer = r;
+    var hasSet = r.items.length > 0, pic = r.items.filter(function (x) { return x.image; })[0];
+    $('of-title').textContent = r.name + (hasSet ? ', here\'s your price to change over' : ', here\'s your trade-in price');
+    if (hasSet) {
+      r.items.forEach(function (x) { row($('of-items'), (x.qty > 1 ? x.qty + ' x ' : '') + x.name, money(x.qty * x.each)); });
+      if (pic) { $('of-pic').src = pic.image; $('of-pic').alt = pic.name; $('of-pic').hidden = false; }
+      $('of-fitted').hidden = !r.fitted;
+      row($('of-sums'), 'Your new set', money(r.total));
+      row($('of-sums'), 'Your old wheels', '\u2212' + money(r.credit));
+      row($('of-sums'), 'You pay', money(r.pay), 'is-total');
+    } else {
+      $('of-set').hidden = true;
+      $('of-main').classList.add('is-one');
+      row($('of-sums'), 'Off your new wheels and tyres', money(r.credit), 'is-total');
+      $('of-note-l').textContent = 'Which new wheels or tyres do you like?';
+    }
+    $('of-ends').textContent = (hasSet ? 'Includes GST. ' : '') + 'We can hold this price until ' + r.ends + '.';
+    $('of-terms').textContent = 'We priced your old wheels from photos, so we confirm the ' + money(r.credit).replace('.00', '') +
+      ' when we see them in store. It comes off ' + (hasSet ? 'this set' : 'your new set') + ', so it can\'t be paid as cash or used with another offer.';
+    if (r.accepted) finished();
+    else if (r.ended) return stop('This offer ended on ' + r.ends + '. Give us a call and we\'ll see what we can do.');
+    $('of-wait').hidden = true;
+    $('of-main').hidden = false;
+  }).catch(function () { stop('Your offer didn\'t load. Refresh the page, or give us a call.'); });
+
+  var soon = new Date(Date.now() + 864e5);
+  $('of-day').min = new Date(soon - soon.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $('of-start').onclick = function () {
+    $('of-ask').hidden = true;
+    $('of-form').hidden = false;
+    $('of-form-h').focus();
+  };
+  function problem(text) { $('of-err').textContent = text; $('of-err').hidden = !text; }
+  $('of-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    problem('');
+    if ($('of-mobile').value.replace(/\D/g, '').length < 7) { problem('Add your mobile number so we can call you.'); $('of-mobile').focus(); return; }
+    $('of-send').disabled = true;
+    $('of-send').textContent = 'Sending…';
+    post({ action: 'accept', o: key, credit: offer.credit, pay: offer.pay, mobile: $('of-mobile').value, plate: $('of-plate').value, day: $('of-day').value, note: $('of-note').value }).then(function (r) {
+      if (r.ok) {
+        finished();
+        $('of-done-h').focus();
+        (window.dataLayer = window.dataLayer || []).push({ event: 'trade_in_offer_accepted' });
+      } else if (r.error === 'changed') stop('We\'ve updated this offer since you opened it. Refresh the page to see the new price.');
+      else if (r.error === 'ended') stop('This offer has ended. Give us a call and we\'ll see what we can do.');
+      else throw new Error(r.error);
+    }).catch(function () {
+      problem('That didn\'t send. Try again, or call us on 09 580 2403.');
+    }).then(function () { $('of-send').disabled = false; $('of-send').textContent = 'Confirm my offer'; });
+  });
+})();
+</script>
