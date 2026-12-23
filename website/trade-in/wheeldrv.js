@@ -19,7 +19,7 @@ const OLD=/<p[^>]*>\s*<a [^>]*trade-in-wheels-tyres[^>]*>\s*<img [^>]*>\s*<\/a>\
 function swap(h){if(h.includes('hd-tradein'))return{how:'done'};const n=(h.match(OLD)||[]).length;let i=0,out,how;
  if(n){out=h.replace(OLD,()=>i++?'':WTB.block);how='swap'+n}
  else if(!h.trim()){out=WTB.block;how='only'}
- else{const m=h.match(/<h3[^>]*>\s*Will it fit my car\?/i);if(m){out=h.slice(0,m.index)+WTB.block+'\n'+h.slice(m.index);how='add'}else return{how:'nospot'}}
+ else{const m=h.match(/<h3[^>]*>\s*Will it fit my car\?/i);if(m){out=h.slice(0,m.index)+WTB.block+'\n'+h.slice(m.index);how='add'}else if(WTB.top){out=WTB.block+'\n'+h;how='top'}else return{how:'nospot'}}
  return{how,out,left:(out.match(/trade-in-wheels-tyres/g)||[]).length}}
 const norm=s=>(s||'').replace(/\r\n/g,'\n').trim();
 async function run1(code,dry){const L=await load(code);if(!L.ok)return{code,err:'load'};const f=L.f,o=f[D]||'',s=swap(o);
