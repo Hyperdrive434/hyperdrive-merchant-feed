@@ -18,6 +18,7 @@ async function save(code,f,sid){const p=ORDER.map(k=>k+'='+(/\$r2$/.test(k)?E(f[
 const OLD=/<p[^>]*>\s*<a [^>]*trade-in-wheels-tyres[^>]*>\s*<img [^>]*>\s*<\/a>\s*<\/p>/gi;
 function swap(h){if(h.includes('hd-tradein'))return{how:'done'};const n=(h.match(OLD)||[]).length;let i=0,out,how;
  if(n){out=h.replace(OLD,()=>i++?'':WTB.block);how='swap'+n}
+ else if(!h.trim()){out=WTB.block;how='only'}
  else{const m=h.match(/<h3[^>]*>\s*Will it fit my car\?/i);if(m){out=h.slice(0,m.index)+WTB.block+'\n'+h.slice(m.index);how='add'}else return{how:'nospot'}}
  return{how,out,left:(out.match(/trade-in-wheels-tyres/g)||[]).length}}
 const norm=s=>(s||'').replace(/\r\n/g,'\n').trim();
