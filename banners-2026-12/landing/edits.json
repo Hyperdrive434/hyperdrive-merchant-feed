@@ -1,0 +1,294 @@
+{
+ "names": [
+  "wheels-banner",
+  "roof-racks-outdoors-banner",
+  "car-audio-banner",
+  "suspension-banner",
+  "bgw-wheels-air-freshener-bonus",
+  "enkei-wheels-rain-x-bonus",
+  "yakima-bike-carrier-cleaner-bonus",
+  "tred-gt-levelling-case-bonus",
+  "front-runner-slimsport-wolf-pack-bonus",
+  "liqui-moly-windshield-additive-bonus",
+  "mongoose-vt4g-bonus",
+  "hr-springs-kapture-dashcam-bonus",
+  "shop-all-batteries"
+ ],
+ "pages": {
+  "726": {
+   "page": "228/wheels",
+   "e": [
+    [
+     "alt=\"Wheel Deals and Festive Steals: save",
+     "alt=\"New Year wheel deals: save",
+     1
+    ],
+    [
+     "Wheel Deals &amp; <span class=\"promo-accent\">Festive Steals</span>",
+     "New Year <span class=\"promo-accent\">Wheel Deals</span>",
+     1
+    ],
+    [
+     "off wheels this Christmas, with",
+     "off wheels this New Year, with",
+     1
+    ],
+    [
+     "Festive season, festive prices. Prices marked.",
+     "Black Rhino wheels. Prices marked.",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/vs6/38l/qys/HEADERWHEELS_22.jpg",
+     "{{wheels-banner}}",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/adr/2vg/r1g/941b64bf-9c60-4c55-9bbb-a6d8a6bed240.png",
+     "{{bgw-wheels-air-freshener-bonus}}",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/cqh/b42/kww/5cb78b2f-466d-4f76-a6b9-dfd9c8e5bccd.png",
+     "{{enkei-wheels-rain-x-bonus}}",
+     1
+    ]
+   ]
+  },
+  "741": {
+   "page": "222/roof-racks-outdoors",
+   "e": [
+    [
+     "with Christmas deals on selected bike",
+     "with New Year deals on selected bike",
+     2
+    ],
+    [
+     "aria-label=\"Xmas Roof Rack and",
+     "aria-label=\"New Year Roof Rack and",
+     1
+    ],
+    [
+     "alt=\"Xmas Roof Rack",
+     "alt=\"New Year Roof Rack",
+     1
+    ],
+    [
+     "is-secondary\">Xmas Roof Rack",
+     "is-secondary\">New Year Roof Rack",
+     1
+    ],
+    [
+     "<p>Christmas deals on roof racks",
+     "<p>New Year deals on roof racks",
+     1
+    ],
+    [
+     "RIDE INTO THE FESTIVE SEASON",
+     "RIDE INTO SUMMER",
+     2
+    ],
+    [
+     "\"Xmas roof rack &",
+     "\"New Year roof rack &",
+     1
+    ],
+    [
+     "YAKIMA HO HO HOLDUP CLEAROUT",
+     "YAKIMA HOLDUP CLEAROUT",
+     2
+    ],
+    [
+     "Yakima HoldUp bike carrier. Christmas clearout.",
+     "Yakima HoldUp bike carrier. Clearout price.",
+     1
+    ],
+    [
+     "LOCKNLOAD FOR XMAS",
+     "YAKIMA LOCKNLOAD",
+     2
+    ],
+    [
+     "<!-- Deal 8. -->\n<a class=\"deal-card\" href=\"https://www.hyperdrive.co.nz/products/category/1802/roof-racks-complete-kits?pgSort=sortorder.desc\"><div class=\"deal-art\"><img src=\"https://media.beefree.cloud/pub/bfra/l7554lyt/on7/yoa/3eg/95f6a4bc-0fa3-4cfe-b378-86faf776b961.png\" alt=\"Roof rack package with a bonus ProRack accessory\" width=\"500\" height=\"500\" loading=\"lazy\" decoding=\"async\"/></div><div class=\"deal-body\"><div class=\"deal-meta\"><span class=\"hot-deal\">Free bonus</span><span class=\"deal-brand\">ProRack</span></div><h3 class=\"deal-title\">BONUS PRORACK ACCESSORY WITH SELECTED ROOF RACK PACKAGES</h3><p class=\"deal-price\">Prices from $431.99</p><p class=\"deal-info\">With selected roof rack packages.</p><span class=\"hd-btn hd-btn-primary hd-btn-arrow\">Shop Eligible Packages</span></div></a>\n\n",
+     "",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/q89/0a7/hu2/HEADERRACKS_1.jpg",
+     "{{roof-racks-outdoors-banner}}",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/36i/gt0/oro/9e763145-6549-461e-bc4c-fdab7ec8123f.png",
+     "{{yakima-bike-carrier-cleaner-bonus}}",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/zo9/ajm/n4q/8c26cf37-7d8d-4b72-bd47-0f50949260b6.png",
+     "{{tred-gt-levelling-case-bonus}}",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/t61/dbh/lr8/ca462321-52f8-4489-ac12-1578c8069e88.png",
+     "{{front-runner-slimsport-wolf-pack-bonus}}",
+     1
+    ]
+   ]
+  },
+  "719": {
+   "page": "1827/batteries",
+   "e": [
+    [
+     "with Christmas deals on selected batteries",
+     "with New Year deals on selected batteries",
+     2
+    ],
+    [
+     "alt=\"Xmas Battery",
+     "alt=\"New Year Battery",
+     1
+    ],
+    [
+     "is-secondary\">Xmas Battery",
+     "is-secondary\">New Year Battery",
+     1
+    ],
+    [
+     "batteries this Christmas, with",
+     "batteries this New Year, with",
+     1
+    ],
+    [
+     "55D23L batteries from $179.",
+     "55D23L batteries from $152.99.",
+     1
+    ],
+    [
+     "\"Xmas battery deals\"",
+     "\"New Year battery deals\"",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/i1l/23m/ko6/HEADERBLK_BAT_4.jpg",
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/x32/a45/ugv/HEADERBLK_BAT_5.jpg",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/5on/1ch/6od/92dd9439-389b-40ba-9934-0bba92715fea.png",
+     "{{shop-all-batteries}}",
+     1
+    ]
+   ]
+  },
+  "746": {
+   "page": "2292/oil-fluids",
+   "e": [
+    [
+     "alt=\"Xmas Oil",
+     "alt=\"New Year Oil",
+     1
+    ],
+    [
+     "is-secondary\">Xmas Oil",
+     "is-secondary\">New Year Oil",
+     1
+    ],
+    [
+     "fluids this Christmas, with",
+     "fluids this New Year, with",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/irt/1i8/585/HEADEROIL_26.jpg",
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/hqk/1xm/b5c/HEADEROIL_27.jpg",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/f7w/m4c/726/f6f15775-b11c-42a1-80a5-e38e2308abd2.png",
+     "{{liqui-moly-windshield-additive-bonus}}",
+     1
+    ]
+   ]
+  },
+  "745": {
+   "page": "219/audio",
+   "e": [
+    [
+     "with Christmas deals on selected",
+     "with New Year deals on selected",
+     1
+    ],
+    [
+     "alt=\"Xmas Audio Frenzy: our biggest specials, with speakers starting from $39.",
+     "alt=\"New Year Audio Frenzy: our biggest specials, with speakers starting from $39.99.",
+     1
+    ],
+    [
+     "is-secondary\">Xmas Audio",
+     "is-secondary\">New Year Audio",
+     1
+    ],
+    [
+     "with speakers starting from $39. Discover Christmas deals",
+     "with speakers starting from $39.99. Discover New Year deals",
+     1
+    ],
+    [
+     "See every Christmas audio special",
+     "See every New Year audio special",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/fhk/4s8/137/HEADERBLKAUDIO_3.jpg",
+     "{{car-audio-banner}}",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/j1l/7am/qp1/06129bc4-4941-43c1-b155-38875d344955.png",
+     "{{mongoose-vt4g-bonus}}",
+     1
+    ]
+   ]
+  },
+  "724": {
+   "page": "224/suspension",
+   "e": [
+    [
+     "aria-label=\"Xmas Suspension",
+     "aria-label=\"New Year Suspension",
+     1
+    ],
+    [
+     "alt=\"Xmas Suspension Frenzy: lowering springs starting from $294.",
+     "alt=\"New Year Suspension Frenzy: lowering springs starting from $226.99.",
+     1
+    ],
+    [
+     "is-secondary\">Xmas Suspension",
+     "is-secondary\">New Year Suspension",
+     1
+    ],
+    [
+     "starting from $294 this Christmas,",
+     "starting from $226.99 this New Year,",
+     1
+    ],
+    [
+     "\"Xmas suspension deals\"",
+     "\"New Year suspension deals\"",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/5wj/sni/s0d/HEADERSUS_1.jpg",
+     "{{suspension-banner}}",
+     1
+    ],
+    [
+     "https://media.beefree.cloud/pub/bfra/l7554lyt/tqr/ztk/syo/63617a40-289a-4afd-b324-2bb08231b088.png",
+     "{{hr-springs-kapture-dashcam-bonus}}",
+     1
+    ]
+   ]
+  }
+ }
+}
